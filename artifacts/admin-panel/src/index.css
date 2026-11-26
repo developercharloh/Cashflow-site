@@ -1,5 +1,3 @@
-@import "tailwindcss";
-
 :root {
   --bg: #f8f6ef;
   --surface: #fdfcf8;
@@ -30,10 +28,12 @@ body { background: var(--bg); color: #213a34; font-family: "DM Sans", ui-sans-se
 }
 
 .admin-theme .text-white { color: var(--admin-ink) !important; }
-.admin-theme .text-slate-300 { color: #52655a !important; }
-.admin-theme .text-slate-400 { color: #738078 !important; }
-.admin-theme .text-slate-500 { color: #909c92 !important; }
-.admin-theme .text-slate-600 { color: #a0aaa1 !important; }
+.admin-theme .text-slate-100,
+.admin-theme .text-slate-200,
+.admin-theme .text-slate-300,
+.admin-theme .text-slate-400 { color: #52645a !important; }
+.admin-theme .text-slate-500 { color: #5f6e64 !important; }
+.admin-theme .text-slate-600 { color: #4c5c52 !important; }
 
 .admin-theme [class*="bg-slate-900"],
 .admin-theme [style*="#0a0f1e"],
@@ -50,34 +50,62 @@ body { background: var(--bg); color: #213a34; font-family: "DM Sans", ui-sans-se
 .admin-theme [class*="hover:bg-blue-700"]:hover,
 .admin-theme [class*="hover:bg-blue-800"]:hover { background-color: #17493b !important; }
 .admin-theme [class*="bg-blue-900"] { background-color: #edf3ed !important; }
-.admin-theme [class*="text-blue-400"],
-.admin-theme [class*="text-blue-300"] { color: #427455 !important; }
+.admin-theme [class*="bg-blue-950"] { background-color: #edf3ed !important; }
+.admin-theme [class*="text-blue-200"],
+.admin-theme [class*="text-blue-300"],
+.admin-theme [class*="text-blue-400"] { color: #3b607c !important; }
 .admin-theme [class*="border-blue-"] { border-color: #d2e2d3 !important; }
 
-.admin-theme [class*="bg-green-900"] { background-color: #edf6ec !important; }
-.admin-theme [class*="text-green-400"],
-.admin-theme [class*="text-green-300"] { color: #4c8057 !important; }
+.admin-theme [class*="bg-green-900"],
+.admin-theme [class*="bg-green-950"] { background-color: #edf6ec !important; }
+.admin-theme [class*="text-green-200"],
+.admin-theme [class*="text-green-300"],
+.admin-theme [class*="text-green-400"] { color: #356b50 !important; }
 .admin-theme [class*="border-green-"] { border-color: #d8ead8 !important; }
 .admin-theme [class*="bg-yellow-900"],
 .admin-theme [class*="bg-orange-900"] { background-color: #faf3e7 !important; }
+.admin-theme [class*="bg-yellow-950"],
+.admin-theme [class*="bg-orange-950"],
+.admin-theme [class*="bg-amber-900"],
+.admin-theme [class*="bg-amber-950"] { background-color: #faf3e7 !important; }
+.admin-theme [class*="text-yellow-200"],
+.admin-theme [class*="text-yellow-300"],
 .admin-theme [class*="text-yellow-400"],
-.admin-theme [class*="text-orange-400"] { color: #95723e !important; }
+.admin-theme [class*="text-orange-200"],
+.admin-theme [class*="text-orange-300"],
+.admin-theme [class*="text-orange-400"],
+.admin-theme [class*="text-amber-200"],
+.admin-theme [class*="text-amber-300"],
+.admin-theme [class*="text-amber-400"] { color: #76591c !important; }
 .admin-theme [class*="border-yellow-"],
-.admin-theme [class*="border-orange-"] { border-color: #ecdfc8 !important; }
+.admin-theme [class*="border-orange-"],
+.admin-theme [class*="border-amber-"] { border-color: #ecdfc8 !important; }
 .admin-theme [class*="bg-purple-900"],
 .admin-theme [class*="bg-indigo-900"] { background-color: #f1edf6 !important; }
+.admin-theme [class*="bg-purple-950"],
+.admin-theme [class*="bg-indigo-950"] { background-color: #f1edf6 !important; }
 .admin-theme [class*="text-purple-"],
-.admin-theme [class*="text-indigo-"] { color: #786292 !important; }
+.admin-theme [class*="text-indigo-"] { color: #5d4a76 !important; }
 .admin-theme [class*="border-purple-"],
 .admin-theme [class*="border-indigo-"] { border-color: #e3daec !important; }
-.admin-theme [class*="bg-red-900"] { background-color: #fbefed !important; }
-.admin-theme [class*="text-red-400"],
-.admin-theme [class*="text-red-300"] { color: #b44d49 !important; }
+.admin-theme [class*="bg-red-900"],
+.admin-theme [class*="bg-red-950"] { background-color: #fbefed !important; }
+.admin-theme [class*="text-red-200"],
+.admin-theme [class*="text-red-300"],
+.admin-theme [class*="text-red-400"] { color: #933d39 !important; }
 .admin-theme [class*="border-red-"] { border-color: #efd6d3 !important; }
 .admin-theme [class*="bg-cyan-900"] { background-color: #edf4f2 !important; }
-.admin-theme [class*="text-cyan-400"] { color: #527b73 !important; }
+.admin-theme [class*="text-cyan-200"],
+.admin-theme [class*="text-cyan-300"],
+.admin-theme [class*="text-cyan-400"] { color: #3f6b64 !important; }
 .admin-theme [class*="bg-pink-900"] { background-color: #f8eff0 !important; }
-.admin-theme [class*="text-pink-400"] { color: #9c6872 !important; }
+.admin-theme [class*="text-pink-200"],
+.admin-theme [class*="text-pink-300"],
+.admin-theme [class*="text-pink-400"] { color: #7b4f58 !important; }
+.admin-theme [class*="bg-emerald-900"] { background-color: #edf6ec !important; }
+.admin-theme [class*="text-emerald-200"],
+.admin-theme [class*="text-emerald-300"],
+.admin-theme [class*="text-emerald-400"] { color: #356b50 !important; }
 
 .admin-theme .bg-blue-600.text-white,
 .admin-theme .bg-blue-700.text-white,
@@ -85,6 +113,7 @@ body { background: var(--bg); color: #213a34; font-family: "DM Sans", ui-sans-se
 .admin-theme .bg-red-700.text-white,
 .admin-theme .bg-green-600.text-white,
 .admin-theme .bg-green-700.text-white,
+.admin-theme .bg-emerald-600.text-white,
 .admin-theme [class*="bg-gradient-to-br"].text-white,
 .admin-theme [class*="bg-black/"].text-white { color: #fff !important; }
 
@@ -94,12 +123,12 @@ body { background: var(--bg); color: #213a34; font-family: "DM Sans", ui-sans-se
   color: var(--admin-ink);
 }
 .admin-theme input::placeholder,
-.admin-theme textarea::placeholder { color: #9aa59b; }
+.admin-theme textarea::placeholder { color: #65736a; }
 .admin-theme input:focus,
 .admin-theme select:focus,
 .admin-theme textarea:focus { outline-color: #9eb99f; }
 .admin-theme table { border-collapse: collapse; }
-.admin-theme table th { color: #89958c; font-weight: 700; }
+.admin-theme table th { color: #52645a; font-weight: 700; }
 .admin-theme table td { color: #4e6055; }
 .admin-theme .overflow-hidden:has(> table) { overflow-x: auto !important; }
 

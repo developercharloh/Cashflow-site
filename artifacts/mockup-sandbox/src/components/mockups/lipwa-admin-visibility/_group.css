@@ -1,0 +1,9 @@
+body {
+  background: #f8f6ef;
+  color: #213a34;
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}

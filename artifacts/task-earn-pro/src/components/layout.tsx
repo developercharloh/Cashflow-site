@@ -120,7 +120,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </header>
       {user.isAdmin && isAdminRoute && (
         <nav aria-label="Admin navigation" className="border-b border-border bg-card/80">
-          <div className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-2 sm:px-7">
+          <div className="mx-auto grid max-w-6xl grid-cols-3 gap-1.5 px-4 py-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-2 sm:px-7">
             {[
               ["/admin", "Overview"],
               ["/admin/users", "Users"],
@@ -132,7 +132,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               ["/admin/kyc", "KYC"],
               ["/admin/analytics", "Analytics"],
             ].map(([href, label]) => (
-              <Link key={href} href={href} className={`shrink-0 rounded-md px-3 py-2 text-xs font-medium ${location === href ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{label}</Link>
+              <Link key={href} href={href} aria-current={location === href ? "page" : undefined} className={`flex min-h-11 items-center justify-center rounded-md px-2.5 py-2 text-center text-xs font-medium sm:min-h-10 sm:px-3 ${location === href ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{label}</Link>
             ))}
           </div>
         </nav>

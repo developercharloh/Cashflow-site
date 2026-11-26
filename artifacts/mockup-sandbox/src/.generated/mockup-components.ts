@@ -3,6 +3,8 @@ type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/lipwa-admin-redesign/Current.tsx": () => import("../components/mockups/lipwa-admin-redesign/Current.tsx"),
   "./components/mockups/lipwa-admin-redesign/Redesigned.tsx": () => import("../components/mockups/lipwa-admin-redesign/Redesigned.tsx"),
+  "./components/mockups/lipwa-admin-visibility/Current.tsx": () => import("../components/mockups/lipwa-admin-visibility/Current.tsx"),
+  "./components/mockups/lipwa-admin-visibility/Improved.tsx": () => import("../components/mockups/lipwa-admin-visibility/Improved.tsx"),
   "./components/mockups/lipwa-worker-tasks/Current.tsx": () => import("../components/mockups/lipwa-worker-tasks/Current.tsx"),
   "./components/mockups/lipwa-worker-tasks/Redesigned.tsx": () => import("../components/mockups/lipwa-worker-tasks/Redesigned.tsx")
 };

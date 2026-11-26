@@ -1,5 +1,5 @@
 import { useGetDashboardStats } from "@workspace/api-client-react";
-import { AlertCircle, ArrowRight, AudioLines, BookOpenCheck, Clock3, FileSpreadsheet, Landmark, Sparkles, WalletCards, CandlestickChart } from "lucide-react";
+import { AlertCircle, ArrowRight, AudioLines, BookOpenCheck, Clock3, FileSpreadsheet, Headset, Landmark, Package, ShieldCheck, Sparkles, UsersRound, WalletCards, CandlestickChart } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -41,6 +41,27 @@ export default function Dashboard() {
         <div className="flex items-end justify-between"><div><p className="font-mono text-[10px] uppercase tracking-[.18em] text-primary">Work</p><h2 id="home-work-title" className="mt-2 font-serif text-2xl">Expert freelance categories</h2></div><Link href="/tasks" data-testid="link-home-all-work" className="text-sm font-semibold text-primary hover:underline">View all tasks</Link></div>
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">{workCategories.map(({ title, icon: Icon }) => <Link key={title} href={`/tasks?category=${encodeURIComponent(title)}`} data-testid={`link-home-category-${title.toLowerCase().replaceAll(" ", "-")}`} className="rounded-xl border border-border bg-card p-4 transition-transform hover:-translate-y-0.5"><Icon className="h-5 w-5 text-primary" /><p className="mt-4 text-sm font-semibold">{title}</p><p className="mt-1 text-[10px] text-muted-foreground">Open task listings</p></Link>)}</div>
         <p className="mt-3 text-xs leading-5 text-muted-foreground">Every listing includes expert-level instructions. Rewards are paid after admin review and approval.</p>
+      </section>
+
+      <section className="mt-8" aria-labelledby="home-account-tools-title">
+        <div className="flex items-end justify-between gap-3">
+          <div><p className="font-mono text-[10px] uppercase tracking-[.18em] text-primary">Account</p><h2 id="home-account-tools-title" className="mt-2 font-serif text-2xl">Account tools</h2></div>
+          <Link href="/profile" className="text-sm font-semibold text-primary hover:underline">View profile</Link>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { title: "Task packages", description: "View Silver and Diamond access", href: "/packages", icon: Package },
+            { title: "Referrals", description: "Share your referral link", href: "/referrals", icon: UsersRound },
+            { title: "Identity check", description: "Manage verification status", href: "/kyc", icon: ShieldCheck },
+            { title: "Help and support", description: "Contact us and view replies", href: "/support", icon: Headset },
+          ].map(({ title, description, href, icon: Icon }) => (
+            <Link key={href} href={href} className="min-h-28 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+              <div className="flex items-center justify-between gap-2"><Icon className="h-5 w-5 text-primary" /><ArrowRight className="h-4 w-4 text-muted-foreground" /></div>
+              <p className="mt-3 text-sm font-semibold">{title}</p>
+              <p className="mt-1 text-xs leading-4 text-muted-foreground">{description}</p>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Other LipwaTasks features">

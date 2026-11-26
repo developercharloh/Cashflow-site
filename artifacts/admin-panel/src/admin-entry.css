@@ -1,2 +1,4 @@
 @import "../../task-earn-pro/src/index.css";
+@import "./index.css";
 @source "../../task-earn-pro/src";
+@source "./";

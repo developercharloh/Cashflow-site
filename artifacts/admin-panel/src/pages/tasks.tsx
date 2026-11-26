@@ -126,12 +126,12 @@ function Metric({ label, value, detail, icon: Icon, tone }: {
   };
   return (
     <div className="rounded-2xl border border-slate-800 bg-white p-4 shadow-sm">
-      <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-xs font-semibold text-slate-400">{label}</span>
+      <div className="flex items-start justify-between gap-2">
+        <span className="min-w-0 text-xs font-semibold leading-5 text-slate-400">{label}</span>
         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${tones[tone]}`}><Icon className="h-4 w-4" /></span>
       </div>
       <p className="mt-2 text-2xl font-extrabold tracking-tight text-white">{value}</p>
-      <p className="mt-1 truncate text-[11px] text-slate-500">{detail}</p>
+      <p className="mt-1 text-[11px] leading-4 text-slate-500">{detail}</p>
     </div>
   );
 }
@@ -441,18 +441,18 @@ export default function Tasks() {
       </div>}
 
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Metric label="Original task templates" value={libraryTemplates.length.toLocaleString()} detail={`${activeTasks.length} tasks currently live`} icon={BookOpen} tone="green" />
+        <Metric label="Original task templates" value={libraryTemplates.length.toLocaleString()} detail={`${activeTasks.length} ${activeTasks.length === 1 ? "task" : "tasks"} currently live`} icon={BookOpen} tone="green" />
         <Metric label="Work awaiting review" value={pendingWork.toLocaleString()} detail="Worker submissions needing a decision" icon={Clock3} tone="amber" />
         <Metric label="Approved submissions" value={approvedWork.toLocaleString()} detail="Rewards credited after review" icon={CheckCircle2} tone="blue" />
         <Metric label="Active task budgets" value={money(fundedTotal)} detail="Configured platform-funded caps" icon={Coins} tone="rose" />
       </section>
 
       <section className="overflow-hidden rounded-2xl border border-slate-800 bg-white shadow-sm">
-        <div className="flex gap-1 overflow-x-auto border-b border-slate-800 px-3 sm:px-5" role="tablist" aria-label="Task management sections">
+        <div className="grid grid-cols-2 gap-1 border-b border-slate-800 p-2 sm:flex sm:flex-wrap sm:px-5 sm:py-0" role="tablist" aria-label="Task management sections">
           {tabs.map(({ id, label, count }) => (
-            <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative flex shrink-0 items-center gap-2 px-3 py-4 text-xs font-bold transition ${tab === id ? "text-green-400" : "text-slate-400 hover:text-slate-300"}`}>
+            <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold transition sm:min-h-12 sm:justify-start sm:rounded-none sm:px-3 sm:py-4 ${tab === id ? "bg-green-900/40 text-green-400 sm:bg-transparent" : "text-slate-400 hover:bg-slate-800 hover:text-slate-300 sm:hover:bg-transparent"}`}>
               {label}<span className={`rounded-md px-1.5 py-0.5 text-[10px] ${tab === id ? "bg-green-900/40 text-green-400" : "bg-slate-800 text-slate-500"}`}>{count}</span>
-              {tab === id && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-green-400" />}
+              {tab === id && <span className="absolute inset-x-3 bottom-0 hidden h-0.5 rounded-full bg-green-400 sm:block" />}
             </button>
           ))}
         </div>
