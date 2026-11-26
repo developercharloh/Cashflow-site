@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { get } from "@/api";
+import { get } from "../api";
 import { Users, CheckSquare, Wallet2, TrendingUp, DollarSign, Clock, BarChart3, Star, Headset } from "lucide-react";
 
 interface Analytics {
@@ -26,13 +26,13 @@ interface AdminUser {
 
 function StatCard({ icon, label, value, sub, color }: { icon: React.ReactNode; label: string; value: string | number; sub?: string; color: string }) {
   return (
-    <div className="rounded-2xl border border-slate-800 p-4" style={{ background: "#111827" }}>
+    <div data-testid="dashboard-stat-card" className="min-w-0 rounded-2xl border border-slate-800 p-4" style={{ background: "#111827" }}>
       <div className="flex items-center justify-between mb-3">
         <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${color}`}>{icon}</div>
       </div>
-      <p className="text-2xl font-bold text-white">{value}</p>
-      <p className="text-xs text-slate-400 mt-0.5">{label}</p>
-      {sub && <p className="text-xs text-blue-400 mt-1">{sub}</p>}
+      <p className="break-words text-2xl font-bold text-white">{value}</p>
+      <p className="mt-0.5 break-words text-xs text-slate-400">{label}</p>
+      {sub && <p className="mt-1 break-words text-xs text-blue-400">{sub}</p>}
     </div>
   );
 }
@@ -101,7 +101,7 @@ export default function Dashboard() {
   const levelColor = (l: number) => [, "text-slate-300", "text-blue-300", "text-purple-300", "text-yellow-300"][l] ?? "text-slate-300";
 
   return (
-    <div className="space-y-6">
+    <div data-testid="admin-dashboard" className="min-w-0 space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-white">Dashboard</h1>
@@ -117,7 +117,7 @@ export default function Dashboard() {
         </a>
       </header>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div data-testid="dashboard-summary-grid" className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-4">
         {stats.map(s => <StatCard key={s.label} {...s} />)}
       </div>
 

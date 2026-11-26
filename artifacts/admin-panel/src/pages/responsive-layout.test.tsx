@@ -3,7 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import { AppLayout } from "../../../task-earn-pro/src/components/layout";
+import Dashboard from "./dashboard";
 import Tasks from "./tasks";
+
+const dashboardAnalytics = {
+  totalUsers: 128,
+  totalTasks: 42,
+  totalEarningsPaid: 9876.54,
+  pendingWithdrawals: 7,
+  revenueThisMonth: 123456789.12,
+  newUsersThisMonth: 12,
+  totalWithdrawals: 19,
+  activeUsers: 85,
+};
 
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({
@@ -13,7 +25,22 @@ vi.mock("@/hooks/use-auth", () => ({
 }));
 
 vi.mock("../api", () => ({
-  get: vi.fn(async () => []),
+  get: vi.fn(async (path: string) => {
+    if (path === "/admin/analytics") return dashboardAnalytics;
+    if (path === "/admin/users") {
+      return [{
+        id: 1,
+        name: "Recent Admin Test User",
+        email: "recent-user@example.com",
+        balance: 23.5,
+        totalEarned: 56.75,
+        level: 2,
+        createdAt: "2026-11-25T12:00:00.000Z",
+        isBanned: false,
+      }];
+    }
+    return [];
+  }),
   post: vi.fn(async () => ({})),
   patch: vi.fn(async () => ({})),
   del: vi.fn(async () => ({})),
@@ -33,6 +60,52 @@ beforeEach(setPhoneViewport);
 afterEach(cleanup);
 
 describe("admin controls at phone width", () => {
+  it("keeps dashboard summaries visible and confines the recent-users table at 375px", async () => {
+    render(<Dashboard />);
+
+    const dashboard = await screen.findByTestId("admin-dashboard");
+    const summaryGrid = screen.getByTestId("dashboard-summary-grid");
+    const statCards = within(summaryGrid).getAllByTestId("dashboard-stat-card");
+    const expectedStats = [
+      ["Total Users", "128"],
+      ["Total Tasks", "42"],
+      ["Total Paid Out", "$9876.54"],
+      ["Pending Withdrawals", "7"],
+      ["Revenue This Month", "$123456789.12"],
+      ["Total Withdrawals", "19"],
+      ["Active Users", "85"],
+      ["New Users (Month)", "12"],
+    ];
+
+    expect(window.innerWidth).toBe(phoneWidth);
+    expect(dashboard.className).toContain("min-w-0");
+    expect(dashboard.className).not.toMatch(/overflow-x-(auto|scroll)/);
+    expect(summaryGrid.className).toContain("grid-cols-2");
+    expect(summaryGrid.className).toContain("min-w-0");
+    expect(summaryGrid.className).not.toMatch(/overflow-x-(auto|scroll)/);
+    expect(statCards).toHaveLength(expectedStats.length);
+
+    for (const [label, value] of expectedStats) {
+      const labelElement = within(dashboard).getByText(label);
+      const card = labelElement.closest('[data-testid="dashboard-stat-card"]');
+      expect(card).not.toBeNull();
+      expect(card?.textContent).toContain(value);
+      expect(card?.className).toContain("min-w-0");
+      expect(card?.querySelector("p")?.className).toContain("break-words");
+    }
+
+    const recentUsers = screen.getByText("Recent Users").closest("div.rounded-2xl");
+    expect(recentUsers).not.toBeNull();
+    const tableScroller = recentUsers?.querySelector(".overflow-x-auto");
+    expect(tableScroller).not.toBeNull();
+    expect(tableScroller?.querySelector("table")).not.toBeNull();
+    expect(dashboard.querySelectorAll(".overflow-x-auto")).toHaveLength(1);
+    expect(within(tableScroller as HTMLElement).getByText("Recent Admin Test User")).toBeTruthy();
+    for (const heading of ["User", "Level", "Balance", "Total Earned", "Joined"]) {
+      expect(within(tableScroller as HTMLElement).getByText(heading)).toBeTruthy();
+    }
+  });
+
   it("keeps every admin destination visible in the responsive navigation", () => {
     const location = memoryLocation({ path: "/admin/tasks", record: true });
     render(
