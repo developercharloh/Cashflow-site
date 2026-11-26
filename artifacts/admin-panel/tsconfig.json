@@ -16,6 +16,7 @@
     "src/main.tsx",
     "src/api.ts",
     "src/pages/kyc.tsx",
-    "src/pages/kyc.test.tsx"
+    "src/pages/kyc.test.tsx",
+    "src/pages/responsive-layout.test.tsx"
   ]
 }
