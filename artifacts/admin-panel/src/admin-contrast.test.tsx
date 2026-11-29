@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import "./index.css";
@@ -51,6 +52,11 @@ function formatRgb(color: [number, number, number]) {
 afterEach(cleanup);
 
 describe("admin theme text contrast", () => {
+  it("does not apply a global spacing reset after Tailwind utilities", () => {
+    const adminStyles = readFileSync("src/index.css", "utf8");
+    expect(adminStyles).not.toMatch(/^\s*\*\s*\{[^}]*\b(?:margin|padding)\s*:/m);
+  });
+
   it("keeps representative page labels, statuses, and controls at WCAG AA contrast", () => {
     const { container } = render(
       <div className="admin-theme">

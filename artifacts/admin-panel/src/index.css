@@ -9,7 +9,6 @@
   --warning: #95723e;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: var(--bg); color: #213a34; font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; }
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
