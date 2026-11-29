@@ -6,3 +6,4 @@ export * from "./quiz";
 export * from "./kyc";
 export * from "./task-imports";
 export * from "./support";
+export * from "./admin-telegram";

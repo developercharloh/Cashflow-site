@@ -197,6 +197,7 @@ describe("admin controls at phone width", () => {
       ["Withdrawals", "/admin/withdrawals"],
       ["KYC", "/admin/kyc"],
       ["Analytics", "/admin/analytics"],
+      ["Support Bot", "/admin/support-bot"],
     ] as const;
 
     expect(window.innerWidth).toBe(phoneWidth);

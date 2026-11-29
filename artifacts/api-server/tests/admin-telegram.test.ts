@@ -1,15 +1,21 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { notifyAdminTelegram } from "../src/lib/admin-telegram";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  encryptTelegramBotToken,
+  notifyAdminTelegram,
+} from "../src/lib/admin-telegram";
 
 const mocks = vi.hoisted(() => ({
+  selectResults: [] as unknown[][],
   select: vi.fn(),
   warn: vi.fn(),
   usersTable: { id: "users.id", name: "users.name" },
+  settingsTable: { id: "admin_telegram_settings.id" },
 }));
 
 vi.mock("@workspace/db", () => ({
   db: { select: mocks.select },
   usersTable: mocks.usersTable,
+  adminTelegramSettingsTable: mocks.settingsTable,
 }));
 
 vi.mock("drizzle-orm", () => ({
@@ -20,30 +26,48 @@ vi.mock("../src/lib/logger", () => ({
   logger: { warn: mocks.warn },
 }));
 
-function setUserName(name: string) {
-  const query = {
+function queryFor(results: unknown[]) {
+  let query: Record<string, any>;
+  query = {
     from: vi.fn(() => query),
-    where: vi.fn(async () => [{ name }]),
+    where: vi.fn(async () => results),
   };
-  mocks.select.mockReturnValue(query);
+  return query;
 }
 
+function queueSettingsAndUser(name = "Maya\nInjected text") {
+  mocks.selectResults.push(
+    [{
+      id: 1,
+      encryptedBotToken: encryptTelegramBotToken("12345:FAKE_TOKEN_FOR_TESTING_ONLY"),
+      botUsername: "LipwaTestBot",
+      chatId: "12345",
+    }],
+    [{ name }],
+  );
+}
+
+beforeEach(() => {
+  process.env.SESSION_SECRET = "test-session-secret";
+  mocks.selectResults.length = 0;
+  mocks.select.mockImplementation(() => queryFor(mocks.selectResults.shift() ?? []));
+});
+
 afterEach(() => {
-  delete process.env.TELEGRAM_BOT_TOKEN;
-  delete process.env.TELEGRAM_CHAT_ID;
+  delete process.env.SESSION_SECRET;
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
 
 describe("admin Telegram notifications", () => {
   it("sends signup, confirmed top-up, and withdrawal-request summaries", async () => {
-    process.env.TELEGRAM_BOT_TOKEN = "test-token";
-    process.env.TELEGRAM_CHAT_ID = "12345";
-    setUserName("Maya\nInjected text");
+    queueSettingsAndUser();
+    queueSettingsAndUser();
+    queueSettingsAndUser();
     const fetchMock = vi.fn(async () => ({
       ok: true,
       status: 200,
-      json: async () => ({ ok: true }),
+      json: async () => ({ ok: true, result: { message_id: 1 } }),
     }));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -74,23 +98,21 @@ describe("admin Telegram notifications", () => {
     expect(sent.some((message) => /accountDetails|phone|password/i.test(message.text))).toBe(false);
   });
 
-  it("skips delivery when Telegram is not configured", async () => {
+  it("does not send when there is no saved private chat", async () => {
+    mocks.selectResults.push([]);
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(notifyAdminTelegram({ type: "signup", userId: 9 })).resolves.toBeUndefined();
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(mocks.select).not.toHaveBeenCalled();
   });
 
   it("retries one failed send and never throws into the user action", async () => {
-    process.env.TELEGRAM_BOT_TOKEN = "test-token";
-    process.env.TELEGRAM_CHAT_ID = "12345";
-    setUserName("Maya");
+    queueSettingsAndUser("Maya");
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({ ok: false, status: 503, json: async () => ({ ok: false }) })
-      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ ok: true }) });
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ ok: true, result: {} }) });
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(notifyAdminTelegram({ type: "signup", userId: 9 })).resolves.toBeUndefined();

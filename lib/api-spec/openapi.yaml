@@ -1982,6 +1982,122 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminTransactions"
 
+  /admin/telegram:
+    get:
+      operationId: adminGetTelegramStatus
+      tags: [admin]
+      summary: Admin — get Telegram alert setup status
+      responses:
+        "200":
+          description: Telegram configuration status without secret values
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTelegramStatus"
+        "401":
+          description: Unauthenticated
+        "403":
+          description: Admin access required
+    delete:
+      operationId: adminDisconnectTelegram
+      tags: [admin]
+      summary: Admin — disconnect Telegram alerts
+      responses:
+        "200":
+          description: Telegram alerts disconnected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "401":
+          description: Unauthenticated
+        "403":
+          description: Admin access required
+
+  /admin/telegram/configure:
+    post:
+      operationId: adminConfigureTelegram
+      tags: [admin]
+      summary: Admin — configure Telegram bot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminTelegramConfigureInput"
+      responses:
+        "200":
+          description: Bot token validated and stored securely
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTelegramStatus"
+        "400":
+          description: Invalid Telegram bot token
+        "401":
+          description: Unauthenticated
+        "403":
+          description: Admin access required
+
+  /admin/telegram/private-link:
+    post:
+      operationId: adminCreateTelegramPrivateLink
+      tags: [admin]
+      summary: Admin — create a one-time private bot connection link
+      responses:
+        "200":
+          description: Private Telegram connection link
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTelegramPrivateLink"
+        "401":
+          description: Unauthenticated
+        "403":
+          description: Admin access required
+        "404":
+          description: Telegram bot is not configured
+
+  /admin/telegram/connect-private-chat:
+    post:
+      operationId: adminConnectTelegramPrivateChat
+      tags: [admin]
+      summary: Admin — connect the private chat that used the one-time link
+      responses:
+        "200":
+          description: Private chat connected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTelegramStatus"
+        "409":
+          description: Private start message not received or link expired
+        "401":
+          description: Unauthenticated
+        "403":
+          description: Admin access required
+
+  /admin/telegram/test:
+    post:
+      operationId: adminTestTelegram
+      tags: [admin]
+      summary: Admin — send a private test notification
+      responses:
+        "200":
+          description: Test notification delivered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTelegramTestResponse"
+        "409":
+          description: Private chat is not connected
+        "502":
+          description: Telegram could not deliver the test notification
+        "401":
+          description: Unauthenticated
+        "403":
+          description: Admin access required
+
   /admin/announcements:
     post:
       operationId: adminCreateAnnouncement
@@ -3535,6 +3651,45 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AdminTransaction"
+
+    AdminTelegramStatus:
+      type: object
+      required: [configured, botName, chatConnected, serverTokenAvailable]
+      properties:
+        configured:
+          type: boolean
+        botName:
+          type: ["string", "null"]
+        chatConnected:
+          type: boolean
+        serverTokenAvailable:
+          type: boolean
+
+    AdminTelegramConfigureInput:
+      type: object
+      properties:
+        botToken:
+          type: string
+          minLength: 20
+          maxLength: 256
+          description: Optional. If omitted, use a bot token already stored in server secrets.
+
+    AdminTelegramPrivateLink:
+      type: object
+      required: [botName, deepLink]
+      properties:
+        botName:
+          type: string
+        deepLink:
+          type: string
+          format: uri
+
+    AdminTelegramTestResponse:
+      type: object
+      required: [sent]
+      properties:
+        sent:
+          type: boolean
 
     KycSubmitInput:
       type: object

@@ -1858,6 +1858,73 @@ export const AdminGetTransactionsResponse = zod.object({
 
 
 /**
+ * @summary Admin — get Telegram alert setup status
+ */
+export const AdminGetTelegramStatusResponse = zod.object({
+  "configured": zod.boolean(),
+  "botName": zod.string().nullable(),
+  "chatConnected": zod.boolean(),
+  "serverTokenAvailable": zod.boolean()
+})
+
+
+/**
+ * @summary Admin — disconnect Telegram alerts
+ */
+export const AdminDisconnectTelegramResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Admin — configure Telegram bot
+ */
+export const adminConfigureTelegramBodyBotTokenMin = 20;
+export const adminConfigureTelegramBodyBotTokenMax = 256;
+
+
+
+export const AdminConfigureTelegramBody = zod.object({
+  "botToken": zod.string().min(adminConfigureTelegramBodyBotTokenMin).max(adminConfigureTelegramBodyBotTokenMax).optional().describe('Optional. If omitted, use a bot token already stored in server secrets.')
+})
+
+export const AdminConfigureTelegramResponse = zod.object({
+  "configured": zod.boolean(),
+  "botName": zod.string().nullable(),
+  "chatConnected": zod.boolean(),
+  "serverTokenAvailable": zod.boolean()
+})
+
+
+/**
+ * @summary Admin — create a one-time private bot connection link
+ */
+export const AdminCreateTelegramPrivateLinkResponse = zod.object({
+  "botName": zod.string(),
+  "deepLink": zod.string().url()
+})
+
+
+/**
+ * @summary Admin — connect the private chat that used the one-time link
+ */
+export const AdminConnectTelegramPrivateChatResponse = zod.object({
+  "configured": zod.boolean(),
+  "botName": zod.string().nullable(),
+  "chatConnected": zod.boolean(),
+  "serverTokenAvailable": zod.boolean()
+})
+
+
+/**
+ * @summary Admin — send a private test notification
+ */
+export const AdminTestTelegramResponse = zod.object({
+  "sent": zod.boolean()
+})
+
+
+/**
  * @summary Admin — create announcement
  */
 export const AdminCreateAnnouncementBody = zod.object({

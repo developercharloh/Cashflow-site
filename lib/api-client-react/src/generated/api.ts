@@ -35,6 +35,10 @@ import type {
   AdminSupportThreadDetail,
   AdminTaskBid,
   AdminTaskSubmission,
+  AdminTelegramConfigureInput,
+  AdminTelegramPrivateLink,
+  AdminTelegramStatus,
+  AdminTelegramTestResponse,
   AdminTransactions,
   AdminUpdateTaskSourceBody,
   AdminUser,
@@ -7376,6 +7380,434 @@ export function useAdminGetTransactions<TData = Awaited<ReturnType<typeof adminG
 
 
 
+
+export const getAdminGetTelegramStatusUrl = () => {
+
+
+
+
+  return `/api/admin/telegram`
+}
+
+/**
+ * @summary Admin — get Telegram alert setup status
+ */
+export const adminGetTelegramStatus = async ( options?: RequestInit): Promise<AdminTelegramStatus> => {
+
+  return customFetch<AdminTelegramStatus>(getAdminGetTelegramStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminGetTelegramStatusQueryKey = () => {
+    return [
+    `/api/admin/telegram`
+    ] as const;
+    }
+
+
+export const getAdminGetTelegramStatusQueryOptions = <TData = Awaited<ReturnType<typeof adminGetTelegramStatus>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetTelegramStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminGetTelegramStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminGetTelegramStatus>>> = ({ signal }) => adminGetTelegramStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminGetTelegramStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AdminGetTelegramStatusQueryResult = NonNullable<Awaited<ReturnType<typeof adminGetTelegramStatus>>>
+export type AdminGetTelegramStatusQueryError = ErrorType<void>
+
+
+/**
+ * @summary Admin — get Telegram alert setup status
+ */
+
+export function useAdminGetTelegramStatus<TData = Awaited<ReturnType<typeof adminGetTelegramStatus>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetTelegramStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAdminGetTelegramStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAdminDisconnectTelegramUrl = () => {
+
+
+
+
+  return `/api/admin/telegram`
+}
+
+/**
+ * @summary Admin — disconnect Telegram alerts
+ */
+export const adminDisconnectTelegram = async ( options?: RequestInit): Promise<MessageResponse> => {
+
+  return customFetch<MessageResponse>(getAdminDisconnectTelegramUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getAdminDisconnectTelegramMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDisconnectTelegram>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminDisconnectTelegram>>, TError,void, TContext> => {
+
+const mutationKey = ['adminDisconnectTelegram'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminDisconnectTelegram>>, void> = () => {
+
+
+          return  adminDisconnectTelegram(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminDisconnectTelegramMutationResult = NonNullable<Awaited<ReturnType<typeof adminDisconnectTelegram>>>
+
+    export type AdminDisconnectTelegramMutationError = ErrorType<void>
+
+    /**
+ * @summary Admin — disconnect Telegram alerts
+ */
+export const useAdminDisconnectTelegram = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDisconnectTelegram>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminDisconnectTelegram>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getAdminDisconnectTelegramMutationOptions(options));
+    }
+
+export const getAdminConfigureTelegramUrl = () => {
+
+
+
+
+  return `/api/admin/telegram/configure`
+}
+
+/**
+ * @summary Admin — configure Telegram bot
+ */
+export const adminConfigureTelegram = async (adminTelegramConfigureInput: AdminTelegramConfigureInput, options?: RequestInit): Promise<AdminTelegramStatus> => {
+
+  return customFetch<AdminTelegramStatus>(getAdminConfigureTelegramUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      adminTelegramConfigureInput,)
+  }
+);}
+
+
+
+
+export const getAdminConfigureTelegramMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminConfigureTelegram>>, TError,{data: BodyType<AdminTelegramConfigureInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminConfigureTelegram>>, TError,{data: BodyType<AdminTelegramConfigureInput>}, TContext> => {
+
+const mutationKey = ['adminConfigureTelegram'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminConfigureTelegram>>, {data: BodyType<AdminTelegramConfigureInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  adminConfigureTelegram(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminConfigureTelegramMutationResult = NonNullable<Awaited<ReturnType<typeof adminConfigureTelegram>>>
+    export type AdminConfigureTelegramMutationBody = BodyType<AdminTelegramConfigureInput>
+    export type AdminConfigureTelegramMutationError = ErrorType<void>
+
+    /**
+ * @summary Admin — configure Telegram bot
+ */
+export const useAdminConfigureTelegram = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminConfigureTelegram>>, TError,{data: BodyType<AdminTelegramConfigureInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminConfigureTelegram>>,
+        TError,
+        {data: BodyType<AdminTelegramConfigureInput>},
+        TContext
+      > => {
+      return useMutation(getAdminConfigureTelegramMutationOptions(options));
+    }
+
+export const getAdminCreateTelegramPrivateLinkUrl = () => {
+
+
+
+
+  return `/api/admin/telegram/private-link`
+}
+
+/**
+ * @summary Admin — create a one-time private bot connection link
+ */
+export const adminCreateTelegramPrivateLink = async ( options?: RequestInit): Promise<AdminTelegramPrivateLink> => {
+
+  return customFetch<AdminTelegramPrivateLink>(getAdminCreateTelegramPrivateLinkUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getAdminCreateTelegramPrivateLinkMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateTelegramPrivateLink>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminCreateTelegramPrivateLink>>, TError,void, TContext> => {
+
+const mutationKey = ['adminCreateTelegramPrivateLink'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateTelegramPrivateLink>>, void> = () => {
+
+
+          return  adminCreateTelegramPrivateLink(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminCreateTelegramPrivateLinkMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateTelegramPrivateLink>>>
+
+    export type AdminCreateTelegramPrivateLinkMutationError = ErrorType<void>
+
+    /**
+ * @summary Admin — create a one-time private bot connection link
+ */
+export const useAdminCreateTelegramPrivateLink = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateTelegramPrivateLink>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminCreateTelegramPrivateLink>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getAdminCreateTelegramPrivateLinkMutationOptions(options));
+    }
+
+export const getAdminConnectTelegramPrivateChatUrl = () => {
+
+
+
+
+  return `/api/admin/telegram/connect-private-chat`
+}
+
+/**
+ * @summary Admin — connect the private chat that used the one-time link
+ */
+export const adminConnectTelegramPrivateChat = async ( options?: RequestInit): Promise<AdminTelegramStatus> => {
+
+  return customFetch<AdminTelegramStatus>(getAdminConnectTelegramPrivateChatUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getAdminConnectTelegramPrivateChatMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminConnectTelegramPrivateChat>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminConnectTelegramPrivateChat>>, TError,void, TContext> => {
+
+const mutationKey = ['adminConnectTelegramPrivateChat'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminConnectTelegramPrivateChat>>, void> = () => {
+
+
+          return  adminConnectTelegramPrivateChat(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminConnectTelegramPrivateChatMutationResult = NonNullable<Awaited<ReturnType<typeof adminConnectTelegramPrivateChat>>>
+
+    export type AdminConnectTelegramPrivateChatMutationError = ErrorType<void>
+
+    /**
+ * @summary Admin — connect the private chat that used the one-time link
+ */
+export const useAdminConnectTelegramPrivateChat = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminConnectTelegramPrivateChat>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminConnectTelegramPrivateChat>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getAdminConnectTelegramPrivateChatMutationOptions(options));
+    }
+
+export const getAdminTestTelegramUrl = () => {
+
+
+
+
+  return `/api/admin/telegram/test`
+}
+
+/**
+ * @summary Admin — send a private test notification
+ */
+export const adminTestTelegram = async ( options?: RequestInit): Promise<AdminTelegramTestResponse> => {
+
+  return customFetch<AdminTelegramTestResponse>(getAdminTestTelegramUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getAdminTestTelegramMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminTestTelegram>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminTestTelegram>>, TError,void, TContext> => {
+
+const mutationKey = ['adminTestTelegram'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminTestTelegram>>, void> = () => {
+
+
+          return  adminTestTelegram(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminTestTelegramMutationResult = NonNullable<Awaited<ReturnType<typeof adminTestTelegram>>>
+
+    export type AdminTestTelegramMutationError = ErrorType<void>
+
+    /**
+ * @summary Admin — send a private test notification
+ */
+export const useAdminTestTelegram = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminTestTelegram>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof adminTestTelegram>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getAdminTestTelegramMutationOptions(options));
+    }
 
 export const getAdminCreateAnnouncementUrl = () => {
 

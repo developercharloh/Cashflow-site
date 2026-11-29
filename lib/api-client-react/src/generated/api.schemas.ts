@@ -1118,6 +1118,32 @@ export interface AdminTransactions {
   withdrawals: AdminTransaction[];
 }
 
+export interface AdminTelegramStatus {
+  configured: boolean;
+  /** @nullable */
+  botName: string | null;
+  chatConnected: boolean;
+  serverTokenAvailable: boolean;
+}
+
+export interface AdminTelegramConfigureInput {
+  /**
+     * Optional. If omitted, use a bot token already stored in server secrets.
+     * @minLength 20
+     * @maxLength 256
+     */
+  botToken?: string;
+}
+
+export interface AdminTelegramPrivateLink {
+  botName: string;
+  deepLink: string;
+}
+
+export interface AdminTelegramTestResponse {
+  sent: boolean;
+}
+
 export interface KycSubmitInput {
   fullName: string;
   dateOfBirth: string;

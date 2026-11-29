@@ -19,6 +19,7 @@ import taskLibraryRouter from "./task-library";
 import supportRouter from "./support";
 import taskPackagesRouter from "./task-packages";
 import taskBidsRouter from "./task-bids";
+import adminTelegramRouter from "./admin-telegram";
 
 const router: IRouter = Router();
 
@@ -42,5 +43,6 @@ router.use(taskLibraryRouter);
 router.use(taskPackagesRouter);
 router.use(taskBidsRouter);
 router.use(supportRouter);
+router.use(adminTelegramRouter);
 
 export default router;

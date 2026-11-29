@@ -1,4 +1,12 @@
-import { db, usersTable } from "@workspace/db";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  hkdfSync,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
+import { db, adminTelegramSettingsTable, usersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { logger } from "./logger";
 
@@ -6,6 +14,10 @@ type AdminTelegramEvent =
   | { type: "signup"; userId: number }
   | { type: "topup"; userId: number; amount: number; method: string }
   | { type: "withdrawal"; userId: number; amount: number; method: string };
+
+type TelegramApiResponse =
+  | { ok: true; result: unknown }
+  | { ok: false; status: number; errorCode?: number };
 
 function safeText(value: unknown, maxLength = 120): string {
   if (typeof value !== "string") return "";
@@ -35,49 +47,121 @@ function formatEvent(event: AdminTelegramEvent, name: string): string {
   return lines.join("\n");
 }
 
-async function sendMessage(token: string, chatId: string, text: string): Promise<void> {
-  let lastStatus: number | undefined;
+function deriveEncryptionKey(): Buffer {
+  const sessionSecret = process.env.SESSION_SECRET;
+  if (!sessionSecret) throw new Error("SESSION_SECRET is unavailable.");
+  return Buffer.from(hkdfSync(
+    "sha256",
+    sessionSecret,
+    "lipwa-admin-telegram",
+    "bot-token-encryption-v1",
+    32,
+  ));
+}
+
+export function encryptTelegramBotToken(token: string): string {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", deriveEncryptionKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(token, "utf8"), cipher.final()]);
+  return [
+    iv.toString("base64url"),
+    cipher.getAuthTag().toString("base64url"),
+    encrypted.toString("base64url"),
+  ].join(".");
+}
+
+export function decryptTelegramBotToken(value: string): string {
+  const [ivValue, tagValue, encryptedValue, ...extra] = value.split(".");
+  if (!ivValue || !tagValue || !encryptedValue || extra.length > 0) {
+    throw new Error("Stored Telegram token is invalid.");
+  }
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    deriveEncryptionKey(),
+    Buffer.from(ivValue, "base64url"),
+  );
+  decipher.setAuthTag(Buffer.from(tagValue, "base64url"));
+  return Buffer.concat([
+    decipher.update(Buffer.from(encryptedValue, "base64url")),
+    decipher.final(),
+  ]).toString("utf8");
+}
+
+export function hashTelegramStartCode(code: string): string {
+  return createHash("sha256").update(code).digest("hex");
+}
+
+export function matchesTelegramStartCode(code: string, expectedHash: string): boolean {
+  const actual = Buffer.from(hashTelegramStartCode(code), "hex");
+  const expected = Buffer.from(expectedHash, "hex");
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
+export async function callTelegramApi(
+  token: string,
+  method: string,
+  payload: Record<string, unknown> = {},
+): Promise<TelegramApiResponse> {
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(8_000),
+    });
+    let body: { ok?: boolean; result?: unknown; error_code?: number };
+    try {
+      body = await response.json() as typeof body;
+    } catch {
+      return { ok: false, status: response.status };
+    }
+    if (!response.ok || body.ok !== true) {
+      return {
+        ok: false,
+        status: response.status,
+        ...(typeof body.error_code === "number" ? { errorCode: body.error_code } : {}),
+      };
+    }
+    return { ok: true, result: body.result };
+  } catch {
+    return { ok: false, status: 0 };
+  }
+}
+
+export async function sendAdminTelegramText(token: string, chatId: string, text: string): Promise<boolean> {
+  let lastStatus = 0;
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: chatId, text }),
-        signal: AbortSignal.timeout(5_000),
-      });
-      lastStatus = response.status;
-
-      if (response.ok) {
-        const result = await response.json() as { ok?: boolean };
-        if (result.ok) return;
-      } else if (response.status < 500 && response.status !== 429) {
-        break;
-      }
-    } catch {
-      // A notification failure must not undo a completed account or wallet action.
-    }
-
+    const response = await callTelegramApi(token, "sendMessage", { chat_id: chatId, text });
+    if (response.ok) return true;
+    lastStatus = response.status;
+    if (response.status > 0 && response.status < 500 && response.status !== 429) break;
     if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 300));
   }
 
   logger.warn({ status: lastStatus }, "Could not deliver an admin Telegram notification");
+  return false;
 }
 
 export async function notifyAdminTelegram(event: AdminTelegramEvent): Promise<void> {
-  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
-  if (!token || !chatId) return;
-
-  let name = "Unknown user";
   try {
-    const [user] = await db.select({ name: usersTable.name })
-      .from(usersTable)
-      .where(eq(usersTable.id, event.userId));
-    name = safeText(user?.name) || name;
+    const [settings] = await db.select().from(adminTelegramSettingsTable)
+      .where(eq(adminTelegramSettingsTable.id, 1));
+    if (!settings?.chatId) return;
+
+    const token = decryptTelegramBotToken(settings.encryptedBotToken);
+    let name = "Unknown user";
+    try {
+      const [user] = await db.select({ name: usersTable.name })
+        .from(usersTable)
+        .where(eq(usersTable.id, event.userId));
+      name = safeText(user?.name) || name;
+    } catch {
+      // Send the financial/account event with its ID even if user details cannot load.
+    }
+
+    await sendAdminTelegramText(token, settings.chatId, formatEvent(event, name));
   } catch (error) {
     logger.warn({ error, event: event.type }, "Could not prepare an admin Telegram notification");
   }
-
-  await sendMessage(token, chatId, formatEvent(event, name));
 }
