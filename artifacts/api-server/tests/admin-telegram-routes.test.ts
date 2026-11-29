@@ -211,6 +211,115 @@ describe("admin Telegram setup routes", () => {
     expect(mocks.settingsRow?.chatId).toBe("77112233");
   });
 
+  it("rejects an expired link without changing the configured alert chat", async () => {
+    vi.stubGlobal("fetch", telegramFetch());
+    const app = createApp();
+    await request(app, "/admin/telegram/configure", {
+      method: "POST",
+      body: { botToken: testToken },
+    });
+    mocks.settingsRow!.chatId = "existing-private-chat";
+
+    await request(app, "/admin/telegram/private-link", { method: "POST", body: {} });
+    mocks.settingsRow!.pendingStartExpiresAt = new Date(Date.now() - 1);
+
+    const response = await request(app, "/admin/telegram/connect-private-chat", {
+      method: "POST",
+      body: {},
+    });
+    const body = await response.json();
+
+    expect(response.status).toBe(409);
+    expect(body.error).toMatch(/link expired/i);
+    expect(body.error).toMatch(/new link/i);
+    expect(mocks.settingsRow?.chatId).toBe("existing-private-chat");
+  });
+
+  it("rejects replaying a consumed link for a different private chat", async () => {
+    vi.stubGlobal("fetch", telegramFetch());
+    const app = createApp();
+    await request(app, "/admin/telegram/configure", {
+      method: "POST",
+      body: { botToken: testToken },
+    });
+    mocks.settingsRow!.chatId = "existing-private-chat";
+
+    const linkResponse = await request(app, "/admin/telegram/private-link", { method: "POST", body: {} });
+    const link = await linkResponse.json();
+    const challenge = new URL(link.deepLink).searchParams.get("start");
+    expect(challenge).toBeTruthy();
+
+    vi.stubGlobal("fetch", telegramFetch([{
+      update_id: 1,
+      message: {
+        text: `/start ${challenge}`,
+        chat: { id: 77112233, type: "private" },
+      },
+    }]));
+    const firstResponse = await request(app, "/admin/telegram/connect-private-chat", {
+      method: "POST",
+      body: {},
+    });
+    expect(firstResponse.status).toBe(200);
+    expect(mocks.settingsRow?.chatId).toBe("77112233");
+
+    vi.stubGlobal("fetch", telegramFetch([{
+      update_id: 2,
+      message: {
+        text: `/start ${challenge}`,
+        chat: { id: 99887766, type: "private" },
+      },
+    }]));
+    const replayResponse = await request(app, "/admin/telegram/connect-private-chat", {
+      method: "POST",
+      body: {},
+    });
+    const body = await replayResponse.json();
+
+    expect(replayResponse.status).toBe(409);
+    expect(body.error).toMatch(/no longer active/i);
+    expect(body.error).toMatch(/new link/i);
+    expect(mocks.settingsRow?.chatId).toBe("77112233");
+  });
+
+  it("rejects group and channel updates without changing the configured alert chat", async () => {
+    vi.stubGlobal("fetch", telegramFetch());
+    const app = createApp();
+    await request(app, "/admin/telegram/configure", {
+      method: "POST",
+      body: { botToken: testToken },
+    });
+    mocks.settingsRow!.chatId = "existing-private-chat";
+
+    const linkResponse = await request(app, "/admin/telegram/private-link", { method: "POST", body: {} });
+    const link = await linkResponse.json();
+    const challenge = new URL(link.deepLink).searchParams.get("start");
+
+    vi.stubGlobal("fetch", telegramFetch([
+      {
+        update_id: 3,
+        message: {
+          text: `/start ${challenge}`,
+          chat: { id: -100445566, type: "supergroup" },
+        },
+      },
+      {
+        update_id: 4,
+        message: {
+          text: `/start ${challenge}`,
+          chat: { id: -100778899, type: "channel" },
+        },
+      },
+    ]));
+    const response = await request(app, "/admin/telegram/connect-private-chat", {
+      method: "POST",
+      body: {},
+    });
+
+    expect(response.status).toBe(409);
+    expect(mocks.settingsRow?.chatId).toBe("existing-private-chat");
+  });
+
   it("returns failed test delivery health immediately without exposing private data", async () => {
     mocks.settingsRow = {
       id: 1,

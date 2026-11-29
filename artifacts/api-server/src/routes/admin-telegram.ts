@@ -159,9 +159,12 @@ router.post("/admin/telegram/private-link", requireAdmin, async (_req: AuthReque
 router.post("/admin/telegram/connect-private-chat", requireAdmin, async (req: AuthRequest, res): Promise<void> => {
   try {
     const settings = await getSettings();
-    if (!settings?.pendingStartHash || !settings.pendingStartExpiresAt ||
-        settings.pendingStartExpiresAt.getTime() <= Date.now()) {
-      res.status(409).json({ error: "Create a fresh private bot link, then press Start before checking again." });
+    if (!settings?.pendingStartHash || !settings.pendingStartExpiresAt) {
+      res.status(409).json({ error: "This private connection link is no longer active. Create a new link and try again." });
+      return;
+    }
+    if (settings.pendingStartExpiresAt.getTime() <= Date.now()) {
+      res.status(409).json({ error: "The private connection link expired. Create a new link and try again." });
       return;
     }
 
