@@ -1822,7 +1822,38 @@ export const AdminGetAnalyticsResponse = zod.object({
   "totalWithdrawals": zod.number(),
   "pendingWithdrawals": zod.number(),
   "revenueThisMonth": zod.number(),
-  "newUsersThisMonth": zod.number()
+  "newUsersThisMonth": zod.number(),
+  "totalDepositsAmount": zod.number(),
+  "totalWithdrawalsAmount": zod.number()
+})
+
+
+/**
+ * @summary Admin — recent deposits and withdrawals
+ */
+export const AdminGetTransactionsResponse = zod.object({
+  "deposits": zod.array(zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "userName": zod.string(),
+  "type": zod.enum(['deposit', 'withdrawal']),
+  "amount": zod.number(),
+  "status": zod.string(),
+  "method": zod.string().nullable(),
+  "description": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "withdrawals": zod.array(zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "userName": zod.string(),
+  "type": zod.enum(['deposit', 'withdrawal']),
+  "amount": zod.number(),
+  "status": zod.string(),
+  "method": zod.string().nullable(),
+  "description": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
 })
 
 

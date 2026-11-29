@@ -35,6 +35,7 @@ import type {
   AdminSupportThreadDetail,
   AdminTaskBid,
   AdminTaskSubmission,
+  AdminTransactions,
   AdminUpdateTaskSourceBody,
   AdminUser,
   AdminUserUpdate,
@@ -7287,6 +7288,83 @@ export function useAdminGetAnalytics<TData = Awaited<ReturnType<typeof adminGetA
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getAdminGetAnalyticsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAdminGetTransactionsUrl = () => {
+
+
+
+
+  return `/api/admin/transactions`
+}
+
+/**
+ * @summary Admin — recent deposits and withdrawals
+ */
+export const adminGetTransactions = async ( options?: RequestInit): Promise<AdminTransactions> => {
+
+  return customFetch<AdminTransactions>(getAdminGetTransactionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminGetTransactionsQueryKey = () => {
+    return [
+    `/api/admin/transactions`
+    ] as const;
+    }
+
+
+export const getAdminGetTransactionsQueryOptions = <TData = Awaited<ReturnType<typeof adminGetTransactions>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetTransactions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminGetTransactionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminGetTransactions>>> = ({ signal }) => adminGetTransactions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminGetTransactions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type AdminGetTransactionsQueryResult = NonNullable<Awaited<ReturnType<typeof adminGetTransactions>>>
+export type AdminGetTransactionsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Admin — recent deposits and withdrawals
+ */
+
+export function useAdminGetTransactions<TData = Awaited<ReturnType<typeof adminGetTransactions>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminGetTransactions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getAdminGetTransactionsQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

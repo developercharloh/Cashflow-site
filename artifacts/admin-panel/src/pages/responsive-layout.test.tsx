@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import { AppLayout } from "../../../task-earn-pro/src/components/layout";
+import AdminDashboard from "../../../task-earn-pro/src/pages/admin";
 import Dashboard from "./dashboard";
 import Tasks from "./tasks";
 
@@ -22,6 +23,63 @@ vi.mock("@/hooks/use-auth", () => ({
     user: { id: 1, name: "Admin", email: "admin@example.com", isAdmin: true },
     isLoading: false,
   }),
+}));
+
+vi.mock("@workspace/api-client-react", () => ({
+  useAdminGetAnalytics: () => ({
+    data: {
+      totalUsers: 128,
+      activeUsers: 85,
+      totalTasksCompleted: 42,
+      totalEarningsPaid: 9876.54,
+      totalWithdrawals: 19,
+      pendingWithdrawals: 7,
+      revenueThisMonth: 123456789.12,
+      newUsersThisMonth: 12,
+      totalDepositsAmount: 1540,
+      totalWithdrawalsAmount: 625.5,
+    },
+    isLoading: false,
+  }),
+  useAdminGetTransactions: () => ({
+    data: {
+      deposits: [{
+        id: 11,
+        userId: 21,
+        userName: "Deposit User Example",
+        type: "deposit",
+        amount: 12.5,
+        status: "completed",
+        method: "mpesa",
+        description: "M-Pesa deposit",
+        createdAt: "2026-11-27T12:00:00.000Z",
+      }],
+      withdrawals: [{
+        id: 12,
+        userId: 22,
+        userName: "Withdrawal User Example",
+        type: "withdrawal",
+        amount: 8,
+        status: "pending",
+        method: "mpesa",
+        description: "Withdrawal request",
+        createdAt: "2026-11-27T13:00:00.000Z",
+      }],
+    },
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+}));
+
+vi.mock("recharts", () => ({
+  BarChart: () => null,
+  Bar: () => null,
+  CartesianGrid: () => null,
+  ResponsiveContainer: () => null,
+  Tooltip: () => null,
+  XAxis: () => null,
+  YAxis: () => null,
 }));
 
 vi.mock("../api", () => ({
@@ -60,6 +118,18 @@ beforeEach(setPhoneViewport);
 afterEach(cleanup);
 
 describe("admin controls at phone width", () => {
+  it("shows deposits and withdrawals with the account names", () => {
+    render(<AdminDashboard />);
+
+    expect(screen.getByText("Deposits and withdrawals")).toBeTruthy();
+    expect(screen.getByText("Deposits Received")).toBeTruthy();
+    expect(screen.getByText("Withdrawals Paid")).toBeTruthy();
+    expect(screen.getByText("Recent deposits")).toBeTruthy();
+    expect(screen.getByText("Deposit User Example")).toBeTruthy();
+    expect(screen.getByText("Recent withdrawals")).toBeTruthy();
+    expect(screen.getByText("Withdrawal User Example")).toBeTruthy();
+  });
+
   it("keeps dashboard summaries visible and confines the recent-users table at 375px", async () => {
     render(<Dashboard />);
 

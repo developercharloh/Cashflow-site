@@ -1088,6 +1088,34 @@ export interface AdminAnalytics {
   pendingWithdrawals: number;
   revenueThisMonth: number;
   newUsersThisMonth: number;
+  totalDepositsAmount: number;
+  totalWithdrawalsAmount: number;
+}
+
+export type AdminTransactionType = typeof AdminTransactionType[keyof typeof AdminTransactionType];
+
+
+export const AdminTransactionType = {
+  deposit: 'deposit',
+  withdrawal: 'withdrawal',
+} as const;
+
+export interface AdminTransaction {
+  id: number;
+  userId: number;
+  userName: string;
+  type: AdminTransactionType;
+  amount: number;
+  status: string;
+  /** @nullable */
+  method: string | null;
+  description: string;
+  createdAt: string;
+}
+
+export interface AdminTransactions {
+  deposits: AdminTransaction[];
+  withdrawals: AdminTransaction[];
 }
 
 export interface KycSubmitInput {

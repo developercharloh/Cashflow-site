@@ -1969,6 +1969,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminAnalytics"
 
+  /admin/transactions:
+    get:
+      operationId: adminGetTransactions
+      tags: [admin]
+      summary: Admin — recent deposits and withdrawals
+      responses:
+        "200":
+          description: Recent deposits and withdrawals with account names
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTransactions"
+
   /admin/announcements:
     post:
       operationId: adminCreateAnnouncement
@@ -3462,7 +3475,7 @@ components:
 
     AdminAnalytics:
       type: object
-      required: [totalUsers, activeUsers, totalTasksCompleted, totalEarningsPaid, totalWithdrawals, pendingWithdrawals, revenueThisMonth, newUsersThisMonth]
+      required: [totalUsers, activeUsers, totalTasksCompleted, totalEarningsPaid, totalWithdrawals, pendingWithdrawals, revenueThisMonth, newUsersThisMonth, totalDepositsAmount, totalWithdrawalsAmount]
       properties:
         totalUsers:
           type: integer
@@ -3480,6 +3493,48 @@ components:
           type: number
         newUsersThisMonth:
           type: integer
+        totalDepositsAmount:
+          type: number
+        totalWithdrawalsAmount:
+          type: number
+
+    AdminTransaction:
+      type: object
+      required: [id, userId, userName, type, amount, status, method, description, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: string
+        type:
+          type: string
+          enum: [deposit, withdrawal]
+        amount:
+          type: number
+        status:
+          type: string
+        method:
+          type: ["string", "null"]
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    AdminTransactions:
+      type: object
+      required: [deposits, withdrawals]
+      properties:
+        deposits:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminTransaction"
+        withdrawals:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminTransaction"
 
     KycSubmitInput:
       type: object

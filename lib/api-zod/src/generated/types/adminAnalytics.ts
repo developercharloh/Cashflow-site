@@ -15,4 +15,6 @@ export interface AdminAnalytics {
   pendingWithdrawals: number;
   revenueThisMonth: number;
   newUsersThisMonth: number;
+  totalDepositsAmount: number;
+  totalWithdrawalsAmount: number;
 }

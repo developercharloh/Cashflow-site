@@ -11,6 +11,7 @@ import {
   taskSubmissionsTable,
 } from "@workspace/db";
 import { and, eq, desc, ilike, ne, or, sql } from "drizzle-orm";
+import { AdminGetAnalyticsResponse, AdminGetTransactionsResponse } from "@workspace/api-zod";
 import { requireAdmin, type AuthRequest } from "../middlewares/requireAuth";
 import { getLevelName } from "./auth";
 
@@ -539,8 +540,14 @@ router.get("/admin/analytics", requireAdmin, async (req: AuthRequest, res) => {
     const newUsers = allUsers.filter(u => u.createdAt >= thirtyDaysAgo);
     const monthlyRevenue = allTxns.filter(t => t.type === "earning" && t.createdAt >= thirtyDaysAgo).reduce((s, t) => s + t.amount, 0);
     const withdrawals = allTxns.filter(t => t.type === "withdrawal");
+    const totalDepositsAmount = allTxns
+      .filter(t => t.type === "deposit" && t.status === "completed")
+      .reduce((sum, transaction) => sum + transaction.amount, 0);
+    const totalWithdrawalsAmount = withdrawals
+      .filter(t => t.status === "completed")
+      .reduce((sum, transaction) => sum + transaction.amount, 0);
 
-    res.json({
+    res.json(AdminGetAnalyticsResponse.parse({
       totalUsers: allUsers.length,
       activeUsers: allUsers.filter(u => u.tasksCompleted > 0).length,
       totalTasksCompleted: allUsers.reduce((s, u) => s + u.tasksCompleted, 0),
@@ -549,10 +556,65 @@ router.get("/admin/analytics", requireAdmin, async (req: AuthRequest, res) => {
       pendingWithdrawals: withdrawals.filter(t => t.status === "pending").length,
       revenueThisMonth: monthlyRevenue,
       newUsersThisMonth: newUsers.length,
-    });
+      totalDepositsAmount,
+      totalWithdrawalsAmount,
+    }));
   } catch (err) {
     req.log.error(err);
     res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/admin/transactions", requireAdmin, async (req: AuthRequest, res) => {
+  try {
+    const [deposits, withdrawals] = await Promise.all([
+      db.select({
+        id: transactionsTable.id,
+        userId: transactionsTable.userId,
+        userName: usersTable.name,
+        type: transactionsTable.type,
+        amount: transactionsTable.amount,
+        status: transactionsTable.status,
+        method: transactionsTable.method,
+        description: transactionsTable.description,
+        createdAt: transactionsTable.createdAt,
+      })
+        .from(transactionsTable)
+        .leftJoin(usersTable, eq(transactionsTable.userId, usersTable.id))
+        .where(eq(transactionsTable.type, "deposit"))
+        .orderBy(desc(transactionsTable.createdAt))
+        .limit(8),
+      db.select({
+        id: transactionsTable.id,
+        userId: transactionsTable.userId,
+        userName: usersTable.name,
+        type: transactionsTable.type,
+        amount: transactionsTable.amount,
+        status: transactionsTable.status,
+        method: transactionsTable.method,
+        description: transactionsTable.description,
+        createdAt: transactionsTable.createdAt,
+      })
+        .from(transactionsTable)
+        .leftJoin(usersTable, eq(transactionsTable.userId, usersTable.id))
+        .where(eq(transactionsTable.type, "withdrawal"))
+        .orderBy(desc(transactionsTable.createdAt))
+        .limit(8),
+    ]);
+    const serialize = (transactions: typeof deposits) => transactions.map(transaction => ({
+      ...transaction,
+      userName: transaction.userName ?? "Unknown user",
+      method: transaction.method ?? null,
+      createdAt: transaction.createdAt.toISOString(),
+    }));
+
+    res.json(AdminGetTransactionsResponse.parse({
+      deposits: serialize(deposits),
+      withdrawals: serialize(withdrawals),
+    }));
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Could not load recent deposits and withdrawals." });
   }
 });
 
