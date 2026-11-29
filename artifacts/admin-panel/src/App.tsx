@@ -42,6 +42,7 @@ function AdminRoutes() {
           <Route path="/admin/analytics" component={AdminAnalytics} />
           <Route path="/admin/kyc" component={AdminKycPage} />
           <Route path="/admin/support-bot" component={AdminTelegramBotPage} />
+          <Route path="/admin/support" component={AdminSupportPage} />
           <Route path="/support" component={AdminSupportPage} />
           <Route>
             {user?.isAdmin ? <Redirect to="/admin" /> : <Redirect to="/admin/login" />}
