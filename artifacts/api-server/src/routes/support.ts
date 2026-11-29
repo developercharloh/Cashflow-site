@@ -27,6 +27,11 @@ const MAX_SUPPORT_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_SUPPORT_IMAGES = 4;
 const SUPPORT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
+router.use((_req, res, next) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  next();
+});
+
 function isSafeSupportPath(path: string, userId: number) {
   const prefix = `/objects/uploads/support/${userId}/`;
   const filename = path.startsWith(prefix) ? path.slice(prefix.length) : "";
@@ -281,7 +286,6 @@ router.get("/support/messages/:messageId/images/:index", requireAuth, async (req
     }
     res.setHeader("Content-Type", blob.blob.contentType!);
     if (blob.blob.size !== null) res.setHeader("Content-Length", String(blob.blob.size));
-    res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Content-Disposition", "inline");
     Readable.fromWeb(blob.stream).on("error", (err) => res.destroy(err)).pipe(res);
