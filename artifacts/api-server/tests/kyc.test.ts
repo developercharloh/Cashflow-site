@@ -13,9 +13,11 @@ const mocks = vi.hoisted(() => ({
   insert: vi.fn(),
   transaction: vi.fn(),
   list: vi.fn(),
+  head: vi.fn(),
   del: vi.fn(),
   logError: vi.fn(),
   logInfo: vi.fn(),
+  notifyAdminTelegram: vi.fn(),
 }));
 
 vi.mock("@workspace/db", () => ({
@@ -57,7 +59,7 @@ vi.mock("drizzle-orm", () => ({
 vi.mock("@vercel/blob", () => ({
   del: mocks.del,
   get: vi.fn(),
-  head: vi.fn(),
+  head: mocks.head,
   list: mocks.list,
 }));
 
@@ -71,6 +73,10 @@ vi.mock("../src/lib/auth", () => ({
     if (token === "admin") return { userId: 1, isAdmin: true };
     return null;
   }),
+}));
+
+vi.mock("../src/lib/admin-telegram", () => ({
+  notifyAdminTelegram: mocks.notifyAdminTelegram,
 }));
 
 function userRecord(isAdmin = false) {
@@ -178,6 +184,9 @@ beforeEach(() => {
   mocks.del.mockResolvedValue(undefined);
   mocks.logError.mockReset();
   mocks.logInfo.mockReset();
+  mocks.notifyAdminTelegram.mockReset();
+  mocks.head.mockReset();
+  mocks.head.mockResolvedValue({ contentType: "image/jpeg", size: 10 });
   process.env.BLOB_READ_WRITE_TOKEN = "test-blob-token";
   vi.mocked(handleUpload).mockImplementation(async ({ body, onBeforeGenerateToken }) => {
     const requestBody = body as unknown as { pathname: string; clientPayload: string };
@@ -212,6 +221,34 @@ afterEach(() => {
 });
 
 describe("private KYC routes", () => {
+  it("notifies the admin after a worker's KYC request is saved", async () => {
+    const app = createApp();
+    queueSelectResults([userRecord()], [userRecord()], []);
+
+    const response = await request(app, "/api/kyc/upload-documents", {
+      method: "POST",
+      token: "worker",
+      body: {
+        fullName: "Test Worker",
+        dateOfBirth: "1990-01-01",
+        country: "Kenya",
+        nationality: "Kenyan",
+        phoneNumber: "+254700000000",
+        nationalId: "TEST-ID",
+        documentType: "national_id",
+        frontIdPath: "/objects/uploads/kyc/7/front.jpg",
+        backIdPath: "/objects/uploads/kyc/7/back.jpg",
+        selfieImagePath: "/objects/uploads/kyc/7/selfie.jpg",
+      },
+    });
+
+    expect(response.status).toBe(201);
+    expect(mocks.notifyAdminTelegram).toHaveBeenCalledWith({
+      type: "kyc_request",
+      userId: 7,
+    });
+  });
+
   it("allows uploads only within the authenticated worker's storage prefix", async () => {
     const app = createApp();
     queueSelectResults([userRecord()]);
