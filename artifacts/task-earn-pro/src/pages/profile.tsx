@@ -70,6 +70,17 @@ export default function ProfilePage() {
       <div className="bg-card border border-border rounded-2xl divide-y divide-border">
         <div className="flex items-center gap-3 p-4">
           <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0">
+            <UsersRound className="w-4 h-4 text-muted-foreground" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-[11px] text-muted-foreground">Unique User ID</p>
+            <p className="text-sm font-semibold font-mono tracking-wide" data-testid="profile-user-id">
+              {user?.id != null ? `LT-${String(user.id).padStart(6, "0")}` : "—"}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 p-4">
+          <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0">
             <User className="w-4 h-4 text-muted-foreground" />
           </div>
           <div className="flex-1">
