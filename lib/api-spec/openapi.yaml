@@ -2200,10 +2200,12 @@ components:
 
     User:
       type: object
-      required: [id, email, name, level, balance, pendingEarnings, totalWithdrawn, referralCode, referralCount, tasksCompleted, isEmailVerified, isAdmin, quizCompleted, welcomeGiftClaimed, createdAt]
+      required: [id, uid, email, name, level, balance, pendingEarnings, totalWithdrawn, referralCode, referralCount, tasksCompleted, isEmailVerified, isAdmin, quizCompleted, welcomeGiftClaimed, createdAt]
       properties:
         id:
           type: integer
+        uid:
+          type: string
         email:
           type: string
         name:

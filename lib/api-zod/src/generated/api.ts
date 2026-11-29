@@ -40,6 +40,7 @@ export const LoginBody = zod.object({
 export const LoginResponse = zod.object({
   "user": zod.object({
   "id": zod.number(),
+  "uid": zod.string(),
   "email": zod.string(),
   "name": zod.string(),
   "phone": zod.string().nullish(),
@@ -78,6 +79,7 @@ export const LogoutResponse = zod.object({
  */
 export const GetMeResponse = zod.object({
   "id": zod.number(),
+  "uid": zod.string(),
   "email": zod.string(),
   "name": zod.string(),
   "phone": zod.string().nullish(),

@@ -13,7 +13,7 @@ export default function ProfilePage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [uidCopied, setUidCopied] = useState(false);
-  const userUid = user?.id != null ? `LT-${String(user.id).padStart(6, "0")}` : null;
+  const userUid = user?.uid ?? null;
   const { data: kyc, isLoading: kycLoading } = useGetKycStatus({
     query: { queryKey: ["kycStatus"], enabled: !!user, refetchInterval: 15_000 },
   });

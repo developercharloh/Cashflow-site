@@ -43,6 +43,7 @@ export interface VerifyEmailInput {
 
 export interface User {
   id: number;
+  uid: string;
   email: string;
   name: string;
   /** @nullable */

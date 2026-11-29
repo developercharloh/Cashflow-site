@@ -341,6 +341,7 @@ router.post("/auth/claim-welcome-gift", requireAuth, async (req: AuthRequest, re
 function sanitizeUser(user: typeof usersTable.$inferSelect) {
   return {
     id: user.id,
+    uid: user.uid,
     email: user.email,
     name: user.name,
     phone: user.phone,
