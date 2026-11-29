@@ -20,6 +20,7 @@ export const supportMessagesTable = pgTable("support_messages", {
   authorType: text("author_type").notNull(),
   authorUserId: integer("author_user_id").references(() => usersTable.id, { onDelete: "set null" }),
   body: text("body").notNull(),
+  imagePaths: text("image_paths").array().notNull().default([]),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [
   index("support_messages_thread_created_idx").on(table.threadId, table.createdAt),

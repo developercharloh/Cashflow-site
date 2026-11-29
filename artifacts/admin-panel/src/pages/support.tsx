@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ArrowDownLeft, Check, Loader2, MessageCircle, RefreshCw, Send } from "lucide-react";
-import { get, post } from "@/api";
+import { get, getBlob, post } from "@/api";
 import type { AdminSupportThread, AdminSupportThreadDetail, SupportMessage } from "@workspace/api-client-react";
+import { SupportMessageImages } from "@/components/support-message-images";
 
 type StatusFilter = "open" | "replied" | "resolved" | "all";
 
@@ -23,13 +24,17 @@ function waitingAge(updatedAt: string) {
   return `${hours}h ${minutes}m`;
 }
 
+const fetchSupportImage = (messageId: number, index: number) =>
+  getBlob(`/support/messages/${messageId}/images/${index}`);
+
 function MessageRow({ message }: { message: SupportMessage }) {
   const fromAdmin = message.authorType === "admin";
   return (
     <div className={`flex ${fromAdmin ? "justify-end" : "justify-start"}`}>
       <article className={`max-w-[88%] rounded-2xl px-4 py-3 ${fromAdmin ? "bg-blue-600 text-white" : "border border-slate-700 bg-slate-800 text-slate-100"}`}>
         <p className="mb-1 text-[11px] font-semibold opacity-70">{fromAdmin ? "You · Support" : "Worker"}</p>
-        <p className="whitespace-pre-wrap break-words text-sm leading-6">{message.body}</p>
+        {message.body && <p className="whitespace-pre-wrap break-words text-sm leading-6">{message.body}</p>}
+        <SupportMessageImages messageId={message.id} images={message.images} fetchImage={fetchSupportImage} />
         <time className="mt-2 block text-right text-[10px] opacity-60" dateTime={message.createdAt}>
           {new Date(message.createdAt).toLocaleString()}
         </time>

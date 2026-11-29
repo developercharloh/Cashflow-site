@@ -1,11 +1,11 @@
-import { pgTable, text, serial, timestamp, boolean, integer, real } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, boolean, integer, real, check } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
 export const usersTable = pgTable("users", {
   id: serial("id").primaryKey(),
-  uid: text("uid").notNull().unique().default(sql`'LT-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 20))`),
+  uid: text("uid").notNull().unique().default(sql`upper(substr('ABCDEFGHIJKLMNOPQRSTUVWXYZ', floor(random() * 26)::int + 1, 1) || substr('0123456789', floor(random() * 10)::int + 1, 1) || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))`),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
   name: text("name").notNull(),
@@ -42,7 +42,9 @@ export const usersTable = pgTable("users", {
   kycSessionId: text("kyc_session_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
-});
+}, (table) => [
+  check("users_uid_format_check", sql`${table.uid} ~ '^[A-Z][0-9][A-F0-9]{8}$'`),
+]);
 
 export const insertUserSchema = createInsertSchema(usersTable).omit({ id: true, uid: true, createdAt: true, updatedAt: true });
 export type InsertUser = z.infer<typeof insertUserSchema>;

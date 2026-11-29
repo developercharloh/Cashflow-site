@@ -6,11 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { SupportMessageAuthorType } from './supportMessageAuthorType';
+import type { SupportMessageImagesItem } from './supportMessageImagesItem';
 
 export interface SupportMessage {
   id: number;
   threadId: number;
   authorType: SupportMessageAuthorType;
   body: string;
+  images: SupportMessageImagesItem[];
   createdAt: Date;
 }

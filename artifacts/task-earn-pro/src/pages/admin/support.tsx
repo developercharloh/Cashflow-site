@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Check, Headset, Loader2, MessageCircle, RefreshCw, Send } from "lucide-react";
+import { SupportMessageImages } from "@/components/support-message-images";
 
 type StatusFilter = "open" | "replied" | "resolved" | "all";
 
@@ -47,7 +48,8 @@ function MessageBubble({ message }: { message: SupportMessage }) {
           : "border border-border bg-card text-foreground"
       }`}>
         <p className="mb-1 text-[11px] font-semibold opacity-75">{fromSupport ? "You · Support" : "Worker"}</p>
-        <p className="whitespace-pre-wrap break-words text-sm leading-6">{message.body}</p>
+        {message.body && <p className="whitespace-pre-wrap break-words text-sm leading-6">{message.body}</p>}
+        <SupportMessageImages messageId={message.id} images={message.images} />
         <time className="mt-2 block text-right text-[10px] opacity-65" dateTime={message.createdAt}>
           {new Date(message.createdAt).toLocaleString()}
         </time>

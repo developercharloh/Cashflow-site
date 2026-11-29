@@ -52,6 +52,7 @@ import type {
   BuyMinutesInput,
   ChartDataPoint,
   CheckInResult,
+  CreateSupportMessageInput,
   DashboardStats,
   DepositChargeInput,
   DepositChargeResponse,
@@ -88,7 +89,9 @@ import type {
   ReferredUser,
   RegisterInput,
   RejectInput,
+  RequestSupportImageUpload200,
   ResetPasswordInput,
+  SupportImageUploadRequest,
   SupportMessageInput,
   SupportThreadResponse,
   Task,
@@ -4731,6 +4734,77 @@ export const useMarkAllNotificationsRead = <TError = ErrorType<unknown>,
       return useMutation(getMarkAllNotificationsReadMutationOptions(options));
     }
 
+export const getRequestSupportImageUploadUrl = () => {
+
+
+
+
+  return `/api/support/upload-url`
+}
+
+/**
+ * @summary Request a private upload token for a support image
+ */
+export const requestSupportImageUpload = async (supportImageUploadRequest: SupportImageUploadRequest, options?: RequestInit): Promise<RequestSupportImageUpload200> => {
+
+  return customFetch<RequestSupportImageUpload200>(getRequestSupportImageUploadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      supportImageUploadRequest,)
+  }
+);}
+
+
+
+
+export const getRequestSupportImageUploadMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestSupportImageUpload>>, TError,{data: BodyType<SupportImageUploadRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestSupportImageUpload>>, TError,{data: BodyType<SupportImageUploadRequest>}, TContext> => {
+
+const mutationKey = ['requestSupportImageUpload'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestSupportImageUpload>>, {data: BodyType<SupportImageUploadRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestSupportImageUpload(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestSupportImageUploadMutationResult = NonNullable<Awaited<ReturnType<typeof requestSupportImageUpload>>>
+    export type RequestSupportImageUploadMutationBody = BodyType<SupportImageUploadRequest>
+    export type RequestSupportImageUploadMutationError = ErrorType<void>
+
+    /**
+ * @summary Request a private upload token for a support image
+ */
+export const useRequestSupportImageUpload = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestSupportImageUpload>>, TError,{data: BodyType<SupportImageUploadRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestSupportImageUpload>>,
+        TError,
+        {data: BodyType<SupportImageUploadRequest>},
+        TContext
+      > => {
+      return useMutation(getRequestSupportImageUploadMutationOptions(options));
+    }
+
 export const getGetSupportThreadUrl = () => {
 
 
@@ -4819,7 +4893,7 @@ export const getCreateSupportMessageUrl = () => {
 /**
  * @summary Send a message to support
  */
-export const createSupportMessage = async (supportMessageInput: SupportMessageInput, options?: RequestInit): Promise<SupportThreadResponse> => {
+export const createSupportMessage = async (createSupportMessageInput: CreateSupportMessageInput, options?: RequestInit): Promise<SupportThreadResponse> => {
 
   return customFetch<SupportThreadResponse>(getCreateSupportMessageUrl(),
   {
@@ -4827,7 +4901,7 @@ export const createSupportMessage = async (supportMessageInput: SupportMessageIn
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
     body: JSON.stringify(
-      supportMessageInput,)
+      createSupportMessageInput,)
   }
 );}
 
@@ -4835,8 +4909,8 @@ export const createSupportMessage = async (supportMessageInput: SupportMessageIn
 
 
 export const getCreateSupportMessageMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSupportMessage>>, TError,{data: BodyType<SupportMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createSupportMessage>>, TError,{data: BodyType<SupportMessageInput>}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSupportMessage>>, TError,{data: BodyType<CreateSupportMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createSupportMessage>>, TError,{data: BodyType<CreateSupportMessageInput>}, TContext> => {
 
 const mutationKey = ['createSupportMessage'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -4848,7 +4922,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createSupportMessage>>, {data: BodyType<SupportMessageInput>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createSupportMessage>>, {data: BodyType<CreateSupportMessageInput>}> = (props) => {
           const {data} = props ?? {};
 
           return  createSupportMessage(data,requestOptions)
@@ -4862,22 +4936,104 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateSupportMessageMutationResult = NonNullable<Awaited<ReturnType<typeof createSupportMessage>>>
-    export type CreateSupportMessageMutationBody = BodyType<SupportMessageInput>
+    export type CreateSupportMessageMutationBody = BodyType<CreateSupportMessageInput>
     export type CreateSupportMessageMutationError = ErrorType<void>
 
     /**
  * @summary Send a message to support
  */
 export const useCreateSupportMessage = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSupportMessage>>, TError,{data: BodyType<SupportMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSupportMessage>>, TError,{data: BodyType<CreateSupportMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createSupportMessage>>,
         TError,
-        {data: BodyType<SupportMessageInput>},
+        {data: BodyType<CreateSupportMessageInput>},
         TContext
       > => {
       return useMutation(getCreateSupportMessageMutationOptions(options));
     }
+
+export const getGetSupportMessageImageUrl = (messageId: number,
+    index: number,) => {
+
+
+
+
+  return `/api/support/messages/${messageId}/images/${index}`
+}
+
+/**
+ * @summary Get a private image attached to a support message
+ */
+export const getSupportMessageImage = async (messageId: number,
+    index: number, options?: RequestInit): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetSupportMessageImageUrl(messageId,index),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSupportMessageImageQueryKey = (messageId: number,
+    index: number,) => {
+    return [
+    `/api/support/messages/${messageId}/images/${index}`
+    ] as const;
+    }
+
+
+export const getGetSupportMessageImageQueryOptions = <TData = Awaited<ReturnType<typeof getSupportMessageImage>>, TError = ErrorType<void>>(messageId: number,
+    index: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSupportMessageImage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSupportMessageImageQueryKey(messageId,index);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSupportMessageImage>>> = ({ signal }) => getSupportMessageImage(messageId,index, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(messageId && index), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSupportMessageImage>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSupportMessageImageQueryResult = NonNullable<Awaited<ReturnType<typeof getSupportMessageImage>>>
+export type GetSupportMessageImageQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get a private image attached to a support message
+ */
+
+export function useGetSupportMessageImage<TData = Awaited<ReturnType<typeof getSupportMessageImage>>, TError = ErrorType<void>>(
+ messageId: number,
+    index: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSupportMessageImage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSupportMessageImageQueryOptions(messageId,index,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getAdminListSupportThreadsUrl = (params?: AdminListSupportThreadsParams,) => {
   const normalizedParams = new URLSearchParams();

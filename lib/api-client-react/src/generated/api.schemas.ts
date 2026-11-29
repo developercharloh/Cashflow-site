@@ -957,6 +957,15 @@ export interface SupportMessageInput {
   body: string;
 }
 
+export interface CreateSupportMessageInput {
+  /** @maxLength 5000 */
+  body?: string;
+  /** @maxItems 4 */
+  imagePaths?: string[];
+}
+
+export interface SupportImageUploadRequest { [key: string]: unknown }
+
 export type SupportMessageAuthorType = typeof SupportMessageAuthorType[keyof typeof SupportMessageAuthorType];
 
 
@@ -965,11 +974,17 @@ export const SupportMessageAuthorType = {
   admin: 'admin',
 } as const;
 
+export type SupportMessageImagesItem = {
+  /** @minimum 0 */
+  index: number;
+};
+
 export interface SupportMessage {
   id: number;
   threadId: number;
   authorType: SupportMessageAuthorType;
   body: string;
+  images: SupportMessageImagesItem[];
   createdAt: string;
 }
 
@@ -1373,6 +1388,8 @@ type?: string;
 page?: number;
 limit?: number;
 };
+
+export type RequestSupportImageUpload200 = { [key: string]: unknown };
 
 export type AdminListSupportThreadsParams = {
 status?: AdminListSupportThreadsStatus;

@@ -955,8 +955,20 @@ export const MarkAllNotificationsReadResponse = zod.object({
 
 
 /**
+ * @summary Request a private upload token for a support image
+ */
+export const RequestSupportImageUploadBody = zod.record(zod.string(), zod.unknown())
+
+export const RequestSupportImageUploadResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
  * @summary Get the current worker's support thread
  */
+export const getSupportThreadResponseMessagesItemImagesItemIndexMin = 0;
+
+
+
 export const GetSupportThreadResponse = zod.object({
   "thread": zod.union([zod.object({
   "id": zod.number(),
@@ -969,6 +981,9 @@ export const GetSupportThreadResponse = zod.object({
   "threadId": zod.number(),
   "authorType": zod.enum(['worker', 'admin']),
   "body": zod.string(),
+  "images": zod.array(zod.object({
+  "index": zod.number().min(getSupportThreadResponseMessagesItemImagesItemIndexMin)
+})),
   "createdAt": zod.coerce.date()
 }))
 })
@@ -979,10 +994,28 @@ export const GetSupportThreadResponse = zod.object({
  */
 export const createSupportMessageBodyBodyMax = 5000;
 
+export const createSupportMessageBodyImagePathsItemMax = 500;
+
+export const createSupportMessageBodyImagePathsMax = 4;
+
 
 
 export const CreateSupportMessageBody = zod.object({
-  "body": zod.string().min(1).max(createSupportMessageBodyBodyMax)
+  "body": zod.string().max(createSupportMessageBodyBodyMax).optional(),
+  "imagePaths": zod.array(zod.string().max(createSupportMessageBodyImagePathsItemMax)).max(createSupportMessageBodyImagePathsMax).optional()
+})
+
+
+/**
+ * @summary Get a private image attached to a support message
+ */
+export const getSupportMessageImagePathIndexMin = 0;
+
+
+
+export const GetSupportMessageImageParams = zod.object({
+  "messageId": zod.coerce.number(),
+  "index": zod.coerce.number().min(getSupportMessageImagePathIndexMin)
 })
 
 
@@ -1015,6 +1048,10 @@ export const AdminGetSupportThreadParams = zod.object({
   "id": zod.coerce.number()
 })
 
+export const adminGetSupportThreadResponseMessagesItemImagesItemIndexMin = 0;
+
+
+
 export const AdminGetSupportThreadResponse = zod.object({
   "thread": zod.object({
   "id": zod.number(),
@@ -1031,6 +1068,9 @@ export const AdminGetSupportThreadResponse = zod.object({
   "threadId": zod.number(),
   "authorType": zod.enum(['worker', 'admin']),
   "body": zod.string(),
+  "images": zod.array(zod.object({
+  "index": zod.number().min(adminGetSupportThreadResponseMessagesItemImagesItemIndexMin)
+})),
   "createdAt": zod.coerce.date()
 }))
 })
@@ -1059,6 +1099,10 @@ export const AdminResolveSupportThreadParams = zod.object({
   "id": zod.coerce.number()
 })
 
+export const adminResolveSupportThreadResponseMessagesItemImagesItemIndexMin = 0;
+
+
+
 export const AdminResolveSupportThreadResponse = zod.object({
   "thread": zod.object({
   "id": zod.number(),
@@ -1075,6 +1119,9 @@ export const AdminResolveSupportThreadResponse = zod.object({
   "threadId": zod.number(),
   "authorType": zod.enum(['worker', 'admin']),
   "body": zod.string(),
+  "images": zod.array(zod.object({
+  "index": zod.number().min(adminResolveSupportThreadResponseMessagesItemImagesItemIndexMin)
+})),
   "createdAt": zod.coerce.date()
 }))
 })

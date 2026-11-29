@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Headset, Loader2, MessageCircle, Send } from "lucide-react";
+import { upload as uploadBlob } from "@vercel/blob/client";
+import { ArrowLeft, Headset, ImagePlus, Loader2, MessageCircle, Send, X } from "lucide-react";
 import { Link } from "wouter";
 import {
   getGetSupportThreadQueryKey,
@@ -12,6 +13,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import { SupportMessageImages } from "@/components/support-message-images";
+
+const MAX_SUPPORT_IMAGES = 4;
+const MAX_SUPPORT_IMAGE_BYTES = 5 * 1024 * 1024;
+const SUPPORT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function errorMessage(error: unknown) {
   const apiError = error as { data?: { error?: string }; message?: string };
@@ -30,7 +36,8 @@ function MessageBubble({ message }: { message: SupportMessage }) {
         fromSupport ? "border border-border bg-card" : "bg-primary text-primary-foreground"
       }`}>
         <p className="mb-1 text-[11px] font-semibold opacity-75">{fromSupport ? "Lipwa Tasks Support" : "You"}</p>
-        <p className="whitespace-pre-wrap break-words text-sm leading-6">{message.body}</p>
+        {message.body && <p className="whitespace-pre-wrap break-words text-sm leading-6">{message.body}</p>}
+        <SupportMessageImages messageId={message.id} images={message.images} />
         <time className="mt-2 block text-right text-[10px] opacity-65" dateTime={message.createdAt}>
           {new Date(message.createdAt).toLocaleString()}
         </time>
@@ -41,6 +48,10 @@ function MessageBubble({ message }: { message: SupportMessage }) {
 
 export default function SupportPage() {
   const [body, setBody] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+  const [uploadingImages, setUploadingImages] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { user } = useAuth();
@@ -54,16 +65,49 @@ export default function SupportPage() {
     },
   });
   const sendMessage = useCreateSupportMessage();
+  const isSending = uploadingImages || sendMessage.isPending;
+
+  useEffect(() => {
+    const urls = files.map((file) => URL.createObjectURL(file));
+    setPreviewUrls(urls);
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, [files]);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = body.trim();
-    if (!trimmed || sendMessage.isPending) return;
-    sendMessage.mutate(
-      { data: { body: trimmed } },
-      {
+    if ((!trimmed && files.length === 0) || isSending) return;
+    void (async () => {
+      setUploadingImages(true);
+      try {
+        if (!user?.id && files.length > 0) throw new Error("Sign in again before attaching images.");
+        const imagePaths = await Promise.all(files.map(async (file) => {
+          const safeName = file.name.replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 100) || "image";
+          const uploaded = await uploadBlob(
+            `uploads/support/${user!.id}/${crypto.randomUUID()}-${safeName}`,
+            file,
+            {
+              access: "private",
+              contentType: file.type,
+              handleUploadUrl: "/api/support/upload-url",
+              clientPayload: JSON.stringify({ name: file.name, size: file.size, contentType: file.type }),
+              headers: { Authorization: `Bearer ${localStorage.getItem("token") ?? ""}` },
+            },
+          );
+          return `/objects/${uploaded.pathname}`;
+        }));
+
+        sendMessage.mutate(
+          {
+            data: {
+              ...(trimmed ? { body: trimmed } : {}),
+              ...(imagePaths.length ? { imagePaths } : {}),
+            },
+          },
+          {
         onSuccess: async () => {
           setBody("");
+          setFiles([]);
           await queryClient.invalidateQueries({ queryKey: threadQueryKey });
         },
         onError: (error) => toast({
@@ -71,8 +115,39 @@ export default function SupportPage() {
           description: errorMessage(error),
           variant: "destructive",
         }),
-      },
-    );
+          },
+        );
+      } catch (error) {
+        toast({
+          title: "Images not sent",
+          description: error instanceof Error ? error.message : "Please try again.",
+          variant: "destructive",
+        });
+      } finally {
+        setUploadingImages(false);
+      }
+    })();
+  };
+
+  const addImages = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(event.currentTarget.files ?? []);
+    event.currentTarget.value = "";
+    const remaining = MAX_SUPPORT_IMAGES - files.length;
+    if (selected.length > remaining) {
+      toast({ title: "Too many images", description: `Attach up to ${MAX_SUPPORT_IMAGES} images per message.`, variant: "destructive" });
+    }
+    const accepted = selected.slice(0, Math.max(0, remaining)).filter((file) => {
+      if (!SUPPORT_IMAGE_TYPES.has(file.type) || file.size < 1 || file.size > MAX_SUPPORT_IMAGE_BYTES) {
+        toast({
+          title: "Image not supported",
+          description: "Choose JPG, PNG, or WebP images up to 5 MB each.",
+          variant: "destructive",
+        });
+        return false;
+      }
+      return true;
+    });
+    if (accepted.length) setFiles((current) => [...current, ...accepted]);
   };
 
   return (
@@ -138,15 +213,54 @@ export default function SupportPage() {
             rows={3}
             placeholder="Write your message…"
             className="resize-y bg-background"
-            disabled={sendMessage.isPending}
+            disabled={isSending}
+          />
+          {files.length > 0 && (
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Images ready to send">
+              {files.map((file, index) => (
+                <div key={`${file.name}-${file.size}-${index}`} className="relative aspect-square overflow-hidden rounded-xl border border-border">
+                  <img src={previewUrls[index]} alt={`Selected image ${index + 1}`} className="h-full w-full object-cover" />
+                  <button
+                    type="button"
+                    disabled={isSending}
+                    onClick={() => setFiles((current) => current.filter((_, fileIndex) => fileIndex !== index))}
+                    className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-black/75 text-white disabled:opacity-50"
+                    aria-label={`Remove image ${index + 1}`}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            className="sr-only"
+            onChange={addImages}
+            disabled={isSending || files.length >= MAX_SUPPORT_IMAGES}
+            aria-label="Choose support images"
           />
           <div className="mt-2 flex items-center justify-between gap-3">
-            <span className="text-xs text-muted-foreground">{body.length.toLocaleString()} / 5,000</span>
-            <Button type="submit" disabled={!body.trim() || sendMessage.isPending}>
-              {sendMessage.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-              Send message
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="text-xs text-muted-foreground">{body.length.toLocaleString()} / 5,000</span>
+              <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                disabled={isSending || files.length >= MAX_SUPPORT_IMAGES}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-50"
+              >
+                <ImagePlus className="h-4 w-4" /> Add images
+              </button>
+            </div>
+            <Button type="submit" disabled={(!body.trim() && files.length === 0) || isSending}>
+              {isSending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+              {uploadingImages ? "Uploading…" : "Send"}
             </Button>
           </div>
+          <p className="mt-2 text-[11px] text-muted-foreground">Up to 4 JPG, PNG, or WebP images, 5 MB each. Images are private to you and support.</p>
           {sendMessage.isError && <p role="alert" className="mt-2 text-sm text-destructive">{errorMessage(sendMessage.error)}</p>}
         </form>
       </section>

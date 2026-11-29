@@ -1216,6 +1216,34 @@ paths:
                 $ref: "#/components/schemas/MessageResponse"
 
   # ─── SUPPORT ──────────────────────────────────────────────────────────────────
+  /support/upload-url:
+    post:
+      operationId: requestSupportImageUpload
+      tags: [support]
+      summary: Request a private upload token for a support image
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportImageUploadRequest"
+      responses:
+        "200":
+          description: Private image upload token
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Invalid upload request
+        "401":
+          description: Authentication required
+        "503":
+          description: Private image storage is not configured
+
   /support/thread:
     get:
       operationId: getSupportThread
@@ -1241,7 +1269,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SupportMessageInput"
+                $ref: "#/components/schemas/CreateSupportMessageInput"
       responses:
         "201":
           description: Updated support thread and messages
@@ -1253,6 +1281,46 @@ paths:
           description: Invalid message
         "401":
           description: Unauthenticated
+
+  /support/messages/{messageId}/images/{index}:
+    get:
+      operationId: getSupportMessageImage
+      tags: [support]
+      summary: Get a private image attached to a support message
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: messageId
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: index
+          required: true
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        "200":
+          description: Private support image
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: Authentication required
+        "404":
+          description: Image not found or not accessible
 
   /admin/support/threads:
     get:
@@ -3399,9 +3467,26 @@ components:
           minLength: 1
           maxLength: 5000
 
+    CreateSupportMessageInput:
+      type: object
+      properties:
+        body:
+          type: string
+          maxLength: 5000
+        imagePaths:
+          type: array
+          maxItems: 4
+          items:
+            type: string
+            maxLength: 500
+
+    SupportImageUploadRequest:
+      type: object
+      additionalProperties: true
+
     SupportMessage:
       type: object
-      required: [id, threadId, authorType, body, createdAt]
+      required: [id, threadId, authorType, body, images, createdAt]
       properties:
         id:
           type: integer
@@ -3412,6 +3497,15 @@ components:
           enum: [worker, admin]
         body:
           type: string
+        images:
+          type: array
+          items:
+            type: object
+            required: [index]
+            properties:
+              index:
+                type: integer
+                minimum: 0
         createdAt:
           type: string
           format: date-time
