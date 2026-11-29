@@ -86,6 +86,51 @@ describe("admin Telegram bot settings", () => {
     expect(mocks.post).toHaveBeenCalledWith("/admin/telegram/test", {});
   });
 
+  it("shows fresh-link success beside the action", async () => {
+    mocks.get.mockResolvedValue({
+      configured: true,
+      botName: "LipwaAlertsBot",
+      chatConnected: false,
+      serverTokenAvailable: true,
+      lastSuccessfulDeliveryAt: null,
+      lastFailedDeliveryAt: null,
+      lastFailureReason: null,
+    });
+    render(<TelegramBotPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Create private connection link" }));
+    await screen.findByRole("link", { name: /Open private bot/ });
+    fireEvent.click(screen.getByRole("button", { name: "Create a new link" }));
+
+    expect((await screen.findByTestId("telegram-link-feedback")).textContent).toContain("expires in 10 minutes");
+    expect(mocks.post).toHaveBeenCalledWith("/admin/telegram/private-link", {});
+  });
+
+  it("shows fresh-link failures beside the action", async () => {
+    mocks.get.mockResolvedValue({
+      configured: true,
+      botName: "LipwaAlertsBot",
+      chatConnected: false,
+      serverTokenAvailable: true,
+      lastSuccessfulDeliveryAt: null,
+      lastFailedDeliveryAt: null,
+      lastFailureReason: null,
+    });
+    mocks.post.mockImplementation(async (path: string) => {
+      if (path === "/admin/telegram/private-link") {
+        throw new Error(JSON.stringify({ error: "Could not create the private Telegram link." }));
+      }
+      throw new Error(`Unexpected request: ${path}`);
+    });
+    render(<TelegramBotPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Create private connection link" }));
+
+    expect((await screen.findByTestId("telegram-link-feedback")).textContent).toContain(
+      "Could not create the private Telegram link.",
+    );
+  });
+
   it("shows a safe failure reason and records the failed test immediately", async () => {
     mocks.get.mockResolvedValue({
       configured: true,

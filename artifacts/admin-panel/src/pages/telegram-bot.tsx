@@ -353,7 +353,12 @@ export default function AdminTelegramBotPage() {
                         disabled={isBusy}
                         className="inline-flex min-h-11 items-center justify-center rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 underline underline-offset-4 disabled:opacity-60"
                       >
-                        Create a new link
+                        {busy === "link" ? (
+                          <span className="inline-flex items-center gap-2">
+                            <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            Creating link…
+                          </span>
+                        ) : "Create a new link"}
                       </button>
                       <button
                         type="button"
@@ -369,6 +374,15 @@ export default function AdminTelegramBotPage() {
                         Change bot token
                       </button>
                     </div>
+                    {(notice || error) && (
+                      <p
+                        role={error ? "alert" : "status"}
+                        data-testid="telegram-link-feedback"
+                        className={`text-sm leading-6 ${error ? "text-red-800" : "text-emerald-900"}`}
+                      >
+                        {error || notice}
+                      </p>
+                    )}
                   </div>
                 ) : status?.configured && !showTokenForm ? (
                     <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -382,8 +396,17 @@ export default function AdminTelegramBotPage() {
                         disabled={isBusy}
                         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-900 disabled:opacity-60"
                       >
-                        {busy === "link" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}
-                        Create private connection link
+                        {busy === "link" ? (
+                          <>
+                            <LoaderCircle className="h-4 w-4 animate-spin" />
+                            Creating link…
+                          </>
+                        ) : (
+                          <>
+                            <MessageCircle className="h-4 w-4" />
+                            Create private connection link
+                          </>
+                        )}
                       </button>
                       <button
                         type="button"
@@ -405,6 +428,15 @@ export default function AdminTelegramBotPage() {
                         Disconnect
                       </button>
                     </div>
+                    {(notice || error) && (
+                      <p
+                        role={error ? "alert" : "status"}
+                        data-testid="telegram-link-feedback"
+                        className={`text-sm leading-6 ${error ? "text-red-800" : "text-emerald-900"}`}
+                      >
+                        {error || notice}
+                      </p>
+                    )}
                   </div>
                 ) : (
                   <form onSubmit={(event) => void configureBot(event)} className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
