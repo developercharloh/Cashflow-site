@@ -1,14 +1,19 @@
+import { useState } from "react";
 import { useGetKycStatus } from "@workspace/api-client-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 import {
-  ShieldCheck, Clock3, Loader2, User, Mail, Star, CheckCircle, Headset, ChevronRight, Package, UsersRound, LogOut,
+  ShieldCheck, Clock3, Loader2, User, Mail, Star, CheckCircle, Headset, ChevronRight, Package, UsersRound, LogOut, Copy, Check,
 } from "lucide-react";
 
 export default function ProfilePage() {
   const { user, logout } = useAuth();
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [uidCopied, setUidCopied] = useState(false);
+  const userUid = user?.id != null ? `LT-${String(user.id).padStart(6, "0")}` : null;
   const { data: kyc, isLoading: kycLoading } = useGetKycStatus({
     query: { queryKey: ["kycStatus"], enabled: !!user, refetchInterval: 15_000 },
   });
@@ -18,6 +23,17 @@ export default function ProfilePage() {
   const handleLogout = () => {
     logout();
     setLocation("/auth/login");
+  };
+  const copyUserUid = async () => {
+    if (!userUid) return;
+    try {
+      await navigator.clipboard.writeText(userUid);
+      setUidCopied(true);
+      window.setTimeout(() => setUidCopied(false), 1800);
+      toast({ title: "UID copied" });
+    } catch {
+      toast({ title: "Could not copy UID", description: "Please try again or copy it manually.", variant: "destructive" });
+    }
   };
 
   return (
@@ -35,6 +51,23 @@ export default function ProfilePage() {
         <div className="flex-1 min-w-0">
           <p className="text-lg font-bold truncate">{user?.name}</p>
           <p className="text-sm text-muted-foreground truncate">{user?.email}</p>
+          <div className="mt-2 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-muted/50 py-1 pl-2.5 pr-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">UID</span>
+            <span className="font-mono text-xs font-semibold" data-testid="profile-user-id">{userUid ?? "—"}</span>
+            {userUid && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 shrink-0 rounded-full"
+                aria-label="Copy UID"
+                data-testid="button-copy-user-id"
+                onClick={copyUserUid}
+              >
+                {uidCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              </Button>
+            )}
+          </div>
           <div className="flex items-center gap-1.5 mt-1">
             <Star className="w-3.5 h-3.5 text-yellow-500" />
             <span className="text-xs font-semibold">{user?.levelName ?? "Starter"}</span>
@@ -68,17 +101,6 @@ export default function ProfilePage() {
 
       {/* Account details */}
       <div className="bg-card border border-border rounded-2xl divide-y divide-border">
-        <div className="flex items-center gap-3 p-4">
-          <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0">
-            <UsersRound className="w-4 h-4 text-muted-foreground" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-[11px] text-muted-foreground">Unique User ID</p>
-            <p className="text-sm font-semibold font-mono tracking-wide" data-testid="profile-user-id">
-              {user?.id != null ? `LT-${String(user.id).padStart(6, "0")}` : "—"}
-            </p>
-          </div>
-        </div>
         <div className="flex items-center gap-3 p-4">
           <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0">
             <User className="w-4 h-4 text-muted-foreground" />
