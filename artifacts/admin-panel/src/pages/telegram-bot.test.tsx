@@ -21,6 +21,9 @@ beforeEach(() => {
     botName: null,
     chatConnected: false,
     serverTokenAvailable: true,
+    lastSuccessfulDeliveryAt: null,
+    lastFailedDeliveryAt: null,
+    lastFailureReason: null,
   });
   mocks.post.mockImplementation(async (path: string) => {
     if (path === "/admin/telegram/configure") {
@@ -45,7 +48,12 @@ beforeEach(() => {
         serverTokenAvailable: true,
       };
     }
-    if (path === "/admin/telegram/test") return { sent: true };
+    if (path === "/admin/telegram/test") return {
+      sent: true,
+      lastSuccessfulDeliveryAt: "2026-11-29T12:00:00.000Z",
+      lastFailedDeliveryAt: null,
+      lastFailureReason: null,
+    };
     throw new Error(`Unexpected request: ${path}`);
   });
 });
@@ -74,7 +82,38 @@ describe("admin Telegram bot settings", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Send test message" }));
     expect(await screen.findByText("Test message sent to your private Telegram chat.")).toBeTruthy();
+    expect(screen.getByTestId("telegram-last-success").textContent).not.toContain("Not recorded");
     expect(mocks.post).toHaveBeenCalledWith("/admin/telegram/test", {});
+  });
+
+  it("shows a safe failure reason and records the failed test immediately", async () => {
+    mocks.get.mockResolvedValue({
+      configured: true,
+      botName: "LipwaAlertsBot",
+      chatConnected: true,
+      serverTokenAvailable: true,
+      lastSuccessfulDeliveryAt: null,
+      lastFailedDeliveryAt: null,
+      lastFailureReason: null,
+    });
+    mocks.post.mockImplementation(async (path: string) => {
+      if (path === "/admin/telegram/test") {
+        return {
+          sent: false,
+          lastSuccessfulDeliveryAt: null,
+          lastFailedDeliveryAt: "2026-11-29T12:00:00.000Z",
+          lastFailureReason: "delivery_rejected",
+        };
+      }
+      throw new Error(`Unexpected request: ${path}`);
+    });
+    render(<TelegramBotPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Send test message" }));
+
+    expect(await screen.findByText("Telegram could not deliver the test message.")).toBeTruthy();
+    expect(screen.getByTestId("telegram-last-failure").textContent).toContain("Telegram rejected the alert.");
+    expect(screen.getByTestId("telegram-last-failure").textContent).not.toContain("987654321");
   });
 
   it("clears the token field after secure server-side configuration", async () => {
@@ -83,6 +122,9 @@ describe("admin Telegram bot settings", () => {
       botName: null,
       chatConnected: false,
       serverTokenAvailable: false,
+      lastSuccessfulDeliveryAt: null,
+      lastFailedDeliveryAt: null,
+      lastFailureReason: null,
     });
     render(<TelegramBotPage />);
 

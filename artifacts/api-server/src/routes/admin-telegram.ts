@@ -19,6 +19,7 @@ import {
   encryptTelegramBotToken,
   hashTelegramStartCode,
   matchesTelegramStartCode,
+  recordAdminTelegramDelivery,
   sendAdminTelegramText,
 } from "../lib/admin-telegram";
 
@@ -42,6 +43,12 @@ function toStatus(
     botName: settings?.botUsername ?? null,
     chatConnected: !!settings?.chatId,
     serverTokenAvailable: !!process.env.TELEGRAM_BOT_TOKEN?.trim(),
+    lastSuccessfulDeliveryAt: settings?.lastSuccessfulDeliveryAt ?? null,
+    lastFailedDeliveryAt: settings?.lastFailedDeliveryAt ?? null,
+    lastFailureReason: settings?.lastFailureReason === "temporarily_unavailable" ||
+      settings?.lastFailureReason === "delivery_rejected"
+      ? settings.lastFailureReason
+      : null,
   };
 }
 
@@ -96,6 +103,9 @@ router.post("/admin/telegram/configure", requireAdmin, async (req: AuthRequest, 
       chatId: null,
       pendingStartHash: null,
       pendingStartExpiresAt: null,
+      lastSuccessfulDeliveryAt: null,
+      lastFailedDeliveryAt: null,
+      lastFailureReason: null,
       updatedByAdminId: req.userId!,
     }).onConflictDoUpdate({
       target: adminTelegramSettingsTable.id,
@@ -105,6 +115,9 @@ router.post("/admin/telegram/configure", requireAdmin, async (req: AuthRequest, 
         chatId: null,
         pendingStartHash: null,
         pendingStartExpiresAt: null,
+        lastSuccessfulDeliveryAt: null,
+        lastFailedDeliveryAt: null,
+        lastFailureReason: null,
         updatedByAdminId: req.userId!,
         updatedAt: new Date(),
       },
@@ -215,16 +228,19 @@ router.post("/admin/telegram/test", requireAdmin, async (req: AuthRequest, res):
     }
 
     const token = decryptTelegramBotToken(settings.encryptedBotToken);
-    const delivered = await sendAdminTelegramText(
+    const delivery = await sendAdminTelegramText(
       token,
       settings.chatId,
       "Lipwa Tasks Telegram alerts are connected. This is a private test message.",
     );
-    if (!delivered) {
-      res.status(502).json({ error: "Telegram could not deliver the test message." });
-      return;
-    }
-    res.json(AdminTestTelegramResponse.parse({ sent: true }));
+    await recordAdminTelegramDelivery(delivery);
+    const currentStatus = toStatus(await getSettings());
+    res.json(AdminTestTelegramResponse.parse({
+      sent: delivery.sent,
+      lastSuccessfulDeliveryAt: currentStatus.lastSuccessfulDeliveryAt,
+      lastFailedDeliveryAt: currentStatus.lastFailedDeliveryAt,
+      lastFailureReason: currentStatus.lastFailureReason,
+    }));
   } catch (error) {
     req.log.error({ error }, "Could not send a Telegram test message");
     res.status(500).json({ error: "Could not send the test message." });

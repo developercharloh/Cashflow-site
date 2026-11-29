@@ -37,7 +37,36 @@ const EMPTY_STATUS: AdminTelegramStatus = {
   botName: null,
   chatConnected: false,
   serverTokenAvailable: false,
+  lastSuccessfulDeliveryAt: null,
+  lastFailedDeliveryAt: null,
+  lastFailureReason: null,
 };
+
+function formatDeliveryTime(value: string | Date | null | undefined): string {
+  if (!value) return "Not recorded";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Time unavailable";
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
+
+function deliveryDateTime(value: string | Date | null | undefined): string | undefined {
+  if (!value) return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
+function failureDescription(reason: AdminTelegramStatus["lastFailureReason"]): string {
+  if (reason === "delivery_rejected") {
+    return "Telegram rejected the alert. Check that the bot token and private chat are still valid.";
+  }
+  if (reason === "temporarily_unavailable") {
+    return "Telegram was temporarily unavailable. Check again after the service recovers.";
+  }
+  return "Telegram could not deliver an alert.";
+}
 
 export default function AdminTelegramBotPage() {
   const [status, setStatus] = useState<AdminTelegramStatus | null>(null);
@@ -126,7 +155,17 @@ export default function AdminTelegramBotPage() {
     setNotice("");
     try {
       const result = await post<AdminTelegramTestResponse>("/admin/telegram/test", {});
-      setNotice(result.sent ? "Test message sent to your private Telegram chat." : "Telegram did not confirm the test message.");
+      setStatus((current) => current ? {
+        ...current,
+        lastSuccessfulDeliveryAt: result.lastSuccessfulDeliveryAt,
+        lastFailedDeliveryAt: result.lastFailedDeliveryAt,
+        lastFailureReason: result.lastFailureReason,
+      } : current);
+      if (result.sent) {
+        setNotice("Test message sent to your private Telegram chat.");
+      } else {
+        setError("Telegram could not deliver the test message.");
+      }
     } catch (testError) {
       setError(readableError(testError));
     } finally {
@@ -424,6 +463,54 @@ export default function AdminTelegramBotPage() {
                 )}
               </div>
             )}
+          </section>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="telegram-delivery-health-title">
+            <div className="flex items-start gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-700">
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 id="telegram-delivery-health-title" className="text-lg font-semibold text-slate-900">Alert delivery health</h2>
+                <p className="mt-1 text-sm leading-6 text-slate-600">Recent delivery results are recorded without storing alert contents.</p>
+              </div>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div data-testid="telegram-last-success" className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+                <p className="flex items-center gap-2 text-sm font-semibold text-emerald-950">
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  Last successful delivery
+                </p>
+                <time className="mt-2 block text-sm text-emerald-900" dateTime={deliveryDateTime(status?.lastSuccessfulDeliveryAt)}>
+                  {formatDeliveryTime(status?.lastSuccessfulDeliveryAt)}
+                </time>
+              </div>
+              <div
+                data-testid="telegram-last-failure"
+                className={`rounded-xl border p-4 ${
+                  status?.lastFailedDeliveryAt
+                    ? "border-red-200 bg-red-50"
+                    : "border-slate-200 bg-slate-50"
+                }`}
+              >
+                <p className={`flex items-center gap-2 text-sm font-semibold ${status?.lastFailedDeliveryAt ? "text-red-950" : "text-slate-900"}`}>
+                  <XCircle className="h-4 w-4" aria-hidden="true" />
+                  Last failed delivery
+                </p>
+                {status?.lastFailedDeliveryAt ? (
+                  <>
+                    <time className="mt-2 block text-sm text-red-900" dateTime={deliveryDateTime(status.lastFailedDeliveryAt)}>
+                      {formatDeliveryTime(status.lastFailedDeliveryAt)}
+                    </time>
+                    <p className="mt-2 text-xs leading-5 text-red-800">
+                      {failureDescription(status.lastFailureReason)}
+                    </p>
+                  </>
+                ) : (
+                  <p className="mt-2 text-sm text-slate-600">No failed delivery recorded.</p>
+                )}
+              </div>
+            </div>
           </section>
 
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="telegram-event-title">

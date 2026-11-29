@@ -5,6 +5,7 @@
  * TaskEarn Pro API
  * OpenAPI spec version: 0.1.0
  */
+import type { AdminTelegramStatusLastFailureReason } from './adminTelegramStatusLastFailureReason';
 
 export interface AdminTelegramStatus {
   configured: boolean;
@@ -12,4 +13,10 @@ export interface AdminTelegramStatus {
   botName: string | null;
   chatConnected: boolean;
   serverTokenAvailable: boolean;
+  /** @nullable */
+  lastSuccessfulDeliveryAt: Date | null;
+  /** @nullable */
+  lastFailedDeliveryAt: Date | null;
+  /** @nullable */
+  lastFailureReason: AdminTelegramStatusLastFailureReason;
 }

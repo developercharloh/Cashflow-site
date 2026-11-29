@@ -7,13 +7,15 @@ import {
 const mocks = vi.hoisted(() => ({
   selectResults: [] as unknown[][],
   select: vi.fn(),
+  update: vi.fn(),
+  deliveryUpdates: [] as Record<string, unknown>[],
   warn: vi.fn(),
   usersTable: { id: "users.id", name: "users.name" },
   settingsTable: { id: "admin_telegram_settings.id" },
 }));
 
 vi.mock("@workspace/db", () => ({
-  db: { select: mocks.select },
+  db: { select: mocks.select, update: mocks.update },
   usersTable: mocks.usersTable,
   adminTelegramSettingsTable: mocks.settingsTable,
 }));
@@ -50,7 +52,15 @@ function queueSettingsAndUser(name = "Maya\nInjected text") {
 beforeEach(() => {
   process.env.SESSION_SECRET = "test-session-secret";
   mocks.selectResults.length = 0;
+  mocks.deliveryUpdates.length = 0;
   mocks.select.mockImplementation(() => queryFor(mocks.selectResults.shift() ?? []));
+  mocks.update.mockImplementation(() => ({
+    set: (values: Record<string, unknown>) => ({
+      where: async () => {
+        mocks.deliveryUpdates.push(values);
+      },
+    }),
+  }));
 });
 
 afterEach(() => {
@@ -119,5 +129,30 @@ describe("admin Telegram notifications", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(mocks.warn).not.toHaveBeenCalled();
+    expect(mocks.deliveryUpdates[0]).toHaveProperty("lastSuccessfulDeliveryAt");
+  });
+
+  it("records concise delivery failure metadata without message details", async () => {
+    queueSettingsAndUser("Private user name");
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: false,
+      status: 401,
+      json: async () => ({ ok: false, error_code: 401, description: "Unauthorized" }),
+    })));
+
+    await expect(notifyAdminTelegram({
+      type: "withdrawal",
+      userId: 9,
+      amount: 42,
+      method: "private payout details",
+    })).resolves.toBeUndefined();
+
+    expect(mocks.deliveryUpdates).toHaveLength(1);
+    expect(mocks.deliveryUpdates[0]).toMatchObject({
+      lastFailureReason: "delivery_rejected",
+    });
+    expect(mocks.deliveryUpdates[0]).toHaveProperty("lastFailedDeliveryAt");
+    expect(JSON.stringify(mocks.deliveryUpdates[0])).not.toContain("Private user name");
+    expect(JSON.stringify(mocks.deliveryUpdates[0])).not.toContain("private payout details");
   });
 });

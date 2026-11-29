@@ -19,6 +19,11 @@ type TelegramApiResponse =
   | { ok: true; result: unknown }
   | { ok: false; status: number; errorCode?: number };
 
+export type TelegramDeliveryFailureReason = "temporarily_unavailable" | "delivery_rejected";
+export type TelegramDeliveryResult =
+  | { sent: true; failureReason: null }
+  | { sent: false; failureReason: TelegramDeliveryFailureReason };
+
 function safeText(value: unknown, maxLength = 120): string {
   if (typeof value !== "string") return "";
   return value
@@ -128,19 +133,41 @@ export async function callTelegramApi(
   }
 }
 
-export async function sendAdminTelegramText(token: string, chatId: string, text: string): Promise<boolean> {
+export async function sendAdminTelegramText(token: string, chatId: string, text: string): Promise<TelegramDeliveryResult> {
   let lastStatus = 0;
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const response = await callTelegramApi(token, "sendMessage", { chat_id: chatId, text });
-    if (response.ok) return true;
+    if (response.ok) return { sent: true, failureReason: null };
     lastStatus = response.status;
     if (response.status > 0 && response.status < 500 && response.status !== 429) break;
     if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 300));
   }
 
   logger.warn({ status: lastStatus }, "Could not deliver an admin Telegram notification");
-  return false;
+  return {
+    sent: false,
+    failureReason: lastStatus === 0 || lastStatus === 429 || lastStatus >= 500
+      ? "temporarily_unavailable"
+      : "delivery_rejected",
+  };
+}
+
+export async function recordAdminTelegramDelivery(result: TelegramDeliveryResult): Promise<void> {
+  const deliveredAt = new Date();
+  const deliveryState = result.sent
+    ? { lastSuccessfulDeliveryAt: deliveredAt }
+    : {
+        lastFailedDeliveryAt: deliveredAt,
+        lastFailureReason: result.failureReason,
+      };
+  try {
+    await db.update(adminTelegramSettingsTable)
+      .set(deliveryState)
+      .where(eq(adminTelegramSettingsTable.id, 1));
+  } catch {
+    logger.warn("Could not record admin Telegram delivery health");
+  }
 }
 
 export async function notifyAdminTelegram(event: AdminTelegramEvent): Promise<void> {
@@ -160,7 +187,8 @@ export async function notifyAdminTelegram(event: AdminTelegramEvent): Promise<vo
       // Send the financial/account event with its ID even if user details cannot load.
     }
 
-    await sendAdminTelegramText(token, settings.chatId, formatEvent(event, name));
+    const result = await sendAdminTelegramText(token, settings.chatId, formatEvent(event, name));
+    await recordAdminTelegramDelivery(result);
   } catch (error) {
     logger.warn({ error, event: event.type }, "Could not prepare an admin Telegram notification");
   }

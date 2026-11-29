@@ -1864,7 +1864,10 @@ export const AdminGetTelegramStatusResponse = zod.object({
   "configured": zod.boolean(),
   "botName": zod.string().nullable(),
   "chatConnected": zod.boolean(),
-  "serverTokenAvailable": zod.boolean()
+  "serverTokenAvailable": zod.boolean(),
+  "lastSuccessfulDeliveryAt": zod.coerce.date().nullable(),
+  "lastFailedDeliveryAt": zod.coerce.date().nullable(),
+  "lastFailureReason": zod.union([zod.literal('temporarily_unavailable'),zod.literal('delivery_rejected'),zod.literal(null)]).nullable()
 })
 
 
@@ -1892,7 +1895,10 @@ export const AdminConfigureTelegramResponse = zod.object({
   "configured": zod.boolean(),
   "botName": zod.string().nullable(),
   "chatConnected": zod.boolean(),
-  "serverTokenAvailable": zod.boolean()
+  "serverTokenAvailable": zod.boolean(),
+  "lastSuccessfulDeliveryAt": zod.coerce.date().nullable(),
+  "lastFailedDeliveryAt": zod.coerce.date().nullable(),
+  "lastFailureReason": zod.union([zod.literal('temporarily_unavailable'),zod.literal('delivery_rejected'),zod.literal(null)]).nullable()
 })
 
 
@@ -1912,7 +1918,10 @@ export const AdminConnectTelegramPrivateChatResponse = zod.object({
   "configured": zod.boolean(),
   "botName": zod.string().nullable(),
   "chatConnected": zod.boolean(),
-  "serverTokenAvailable": zod.boolean()
+  "serverTokenAvailable": zod.boolean(),
+  "lastSuccessfulDeliveryAt": zod.coerce.date().nullable(),
+  "lastFailedDeliveryAt": zod.coerce.date().nullable(),
+  "lastFailureReason": zod.union([zod.literal('temporarily_unavailable'),zod.literal('delivery_rejected'),zod.literal(null)]).nullable()
 })
 
 
@@ -1920,7 +1929,10 @@ export const AdminConnectTelegramPrivateChatResponse = zod.object({
  * @summary Admin — send a private test notification
  */
 export const AdminTestTelegramResponse = zod.object({
-  "sent": zod.boolean()
+  "sent": zod.boolean(),
+  "lastSuccessfulDeliveryAt": zod.coerce.date().nullable(),
+  "lastFailedDeliveryAt": zod.coerce.date().nullable(),
+  "lastFailureReason": zod.union([zod.literal('temporarily_unavailable'),zod.literal('delivery_rejected'),zod.literal(null)]).nullable()
 })
 
 

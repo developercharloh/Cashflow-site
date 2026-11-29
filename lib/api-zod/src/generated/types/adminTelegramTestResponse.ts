@@ -5,7 +5,14 @@
  * TaskEarn Pro API
  * OpenAPI spec version: 0.1.0
  */
+import type { AdminTelegramTestResponseLastFailureReason } from './adminTelegramTestResponseLastFailureReason';
 
 export interface AdminTelegramTestResponse {
   sent: boolean;
+  /** @nullable */
+  lastSuccessfulDeliveryAt: Date | null;
+  /** @nullable */
+  lastFailedDeliveryAt: Date | null;
+  /** @nullable */
+  lastFailureReason: AdminTelegramTestResponseLastFailureReason;
 }

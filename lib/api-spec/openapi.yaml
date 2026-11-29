@@ -3654,7 +3654,8 @@ components:
 
     AdminTelegramStatus:
       type: object
-      required: [configured, botName, chatConnected, serverTokenAvailable]
+      required:
+        [configured, botName, chatConnected, serverTokenAvailable, lastSuccessfulDeliveryAt, lastFailedDeliveryAt, lastFailureReason]
       properties:
         configured:
           type: boolean
@@ -3664,6 +3665,15 @@ components:
           type: boolean
         serverTokenAvailable:
           type: boolean
+        lastSuccessfulDeliveryAt:
+          type: ["string", "null"]
+          format: date-time
+        lastFailedDeliveryAt:
+          type: ["string", "null"]
+          format: date-time
+        lastFailureReason:
+          type: ["string", "null"]
+          enum: [temporarily_unavailable, delivery_rejected, null]
 
     AdminTelegramConfigureInput:
       type: object
@@ -3686,10 +3696,19 @@ components:
 
     AdminTelegramTestResponse:
       type: object
-      required: [sent]
+      required: [sent, lastSuccessfulDeliveryAt, lastFailedDeliveryAt, lastFailureReason]
       properties:
         sent:
           type: boolean
+        lastSuccessfulDeliveryAt:
+          type: ["string", "null"]
+          format: date-time
+        lastFailedDeliveryAt:
+          type: ["string", "null"]
+          format: date-time
+        lastFailureReason:
+          type: ["string", "null"]
+          enum: [temporarily_unavailable, delivery_rejected, null]
 
     KycSubmitInput:
       type: object

@@ -1,6 +1,7 @@
 import express, { type Express } from "express";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import adminTelegramRouter from "../src/routes/admin-telegram";
+import { encryptTelegramBotToken } from "../src/lib/admin-telegram";
 
 const nativeFetch = globalThis.fetch;
 
@@ -208,5 +209,38 @@ describe("admin Telegram setup routes", () => {
       chatConnected: true,
     });
     expect(mocks.settingsRow?.chatId).toBe("77112233");
+  });
+
+  it("returns failed test delivery health immediately without exposing private data", async () => {
+    mocks.settingsRow = {
+      id: 1,
+      encryptedBotToken: encryptTelegramBotToken(testToken),
+      botUsername: "LipwaTestBot",
+      chatId: "private-chat-id",
+      lastSuccessfulDeliveryAt: null,
+      lastFailedDeliveryAt: null,
+      lastFailureReason: null,
+    };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      ok: false,
+      error_code: 401,
+      description: "Unauthorized",
+    }), { status: 401 })));
+
+    const response = await request(createApp(), "/admin/telegram/test", {
+      method: "POST",
+      body: {},
+    });
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      sent: false,
+      lastFailureReason: "delivery_rejected",
+    });
+    expect(body.lastFailedDeliveryAt).toEqual(expect.any(String));
+    expect(JSON.stringify(body)).not.toContain(testToken);
+    expect(JSON.stringify(body)).not.toContain("private-chat-id");
+    expect(JSON.stringify(body)).not.toContain("Unauthorized");
   });
 });

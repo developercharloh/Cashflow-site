@@ -1118,12 +1118,29 @@ export interface AdminTransactions {
   withdrawals: AdminTransaction[];
 }
 
+/**
+ * @nullable
+ */
+export type AdminTelegramStatusLastFailureReason = typeof AdminTelegramStatusLastFailureReason[keyof typeof AdminTelegramStatusLastFailureReason] | null;
+
+
+export const AdminTelegramStatusLastFailureReason = {
+  temporarily_unavailable: 'temporarily_unavailable',
+  delivery_rejected: 'delivery_rejected',
+} as const;
+
 export interface AdminTelegramStatus {
   configured: boolean;
   /** @nullable */
   botName: string | null;
   chatConnected: boolean;
   serverTokenAvailable: boolean;
+  /** @nullable */
+  lastSuccessfulDeliveryAt: string | null;
+  /** @nullable */
+  lastFailedDeliveryAt: string | null;
+  /** @nullable */
+  lastFailureReason: AdminTelegramStatusLastFailureReason;
 }
 
 export interface AdminTelegramConfigureInput {
@@ -1140,8 +1157,25 @@ export interface AdminTelegramPrivateLink {
   deepLink: string;
 }
 
+/**
+ * @nullable
+ */
+export type AdminTelegramTestResponseLastFailureReason = typeof AdminTelegramTestResponseLastFailureReason[keyof typeof AdminTelegramTestResponseLastFailureReason] | null;
+
+
+export const AdminTelegramTestResponseLastFailureReason = {
+  temporarily_unavailable: 'temporarily_unavailable',
+  delivery_rejected: 'delivery_rejected',
+} as const;
+
 export interface AdminTelegramTestResponse {
   sent: boolean;
+  /** @nullable */
+  lastSuccessfulDeliveryAt: string | null;
+  /** @nullable */
+  lastFailedDeliveryAt: string | null;
+  /** @nullable */
+  lastFailureReason: AdminTelegramTestResponseLastFailureReason;
 }
 
 export interface KycSubmitInput {
