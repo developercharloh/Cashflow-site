@@ -70,7 +70,8 @@ afterEach(() => {
 });
 
 describe("admin Telegram notifications", () => {
-  it("sends signup, confirmed top-up, and withdrawal-request summaries", async () => {
+  it("sends emoji-labeled signup, KYC, top-up, and withdrawal summaries", async () => {
+    queueSettingsAndUser();
     queueSettingsAndUser();
     queueSettingsAndUser();
     queueSettingsAndUser();
@@ -82,6 +83,7 @@ describe("admin Telegram notifications", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await notifyAdminTelegram({ type: "signup", userId: 9 });
+    await notifyAdminTelegram({ type: "kyc_request", userId: 9 });
     await notifyAdminTelegram({
       type: "topup",
       userId: 9,
@@ -96,15 +98,16 @@ describe("admin Telegram notifications", () => {
     });
 
     const sent = fetchMock.mock.calls.map((call) => JSON.parse(String(call[1]?.body)));
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(sent[0]).toMatchObject({
       chat_id: "12345",
-      text: "New user signup\nName: Maya Injected text\nUser ID: 9",
+      text: "👤 New user signup\nName: Maya Injected text\nUser ID: 9",
     });
-    expect(sent[1].text).toContain("Wallet top-up confirmed\nName: Maya Injected text");
-    expect(sent[1].text).toContain("Amount: $4.50\nMethod: M-Pesa Express");
-    expect(sent[2].text).toContain("Withdrawal requested\nName: Maya Injected text");
-    expect(sent[2].text).toContain("Amount: $2.00\nMethod: mpesa");
+    expect(sent[1].text).toBe("🪪 New KYC request\nName: Maya Injected text\nUser ID: 9\nStatus: Pending review");
+    expect(sent[2].text).toContain("✅ Wallet top-up confirmed\nName: Maya Injected text");
+    expect(sent[2].text).toContain("Amount: $4.50\nMethod: M-Pesa Express");
+    expect(sent[3].text).toContain("💸 Withdrawal requested\nName: Maya Injected text");
+    expect(sent[3].text).toContain("Amount: $2.00\nMethod: mpesa");
     expect(sent.some((message) => /accountDetails|phone|password/i.test(message.text))).toBe(false);
   });
 

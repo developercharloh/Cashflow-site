@@ -12,6 +12,7 @@ import { logger } from "./logger";
 
 type AdminTelegramEvent =
   | { type: "signup"; userId: number }
+  | { type: "kyc_request"; userId: number }
   | { type: "topup"; userId: number; amount: number; method: string }
   | { type: "withdrawal"; userId: number; amount: number; method: string };
 
@@ -34,17 +35,21 @@ function safeText(value: unknown, maxLength = 120): string {
 }
 
 function formatEvent(event: AdminTelegramEvent, name: string): string {
+  const title = {
+    signup: "👤 New user signup",
+    kyc_request: "🪪 New KYC request",
+    topup: "✅ Wallet top-up confirmed",
+    withdrawal: "💸 Withdrawal requested",
+  }[event.type];
   const lines = [
-    event.type === "signup"
-      ? "New user signup"
-      : event.type === "topup"
-        ? "Wallet top-up confirmed"
-        : "Withdrawal requested",
+    title,
     `Name: ${name || "Unknown user"}`,
     `User ID: ${event.userId}`,
   ];
 
-  if (event.type !== "signup") {
+  if (event.type === "kyc_request") {
+    lines.push("Status: Pending review");
+  } else if (event.type === "topup" || event.type === "withdrawal") {
     lines.push(`Amount: $${event.amount.toFixed(2)}`);
     lines.push(`Method: ${safeText(event.method, 60) || "Not specified"}`);
   }

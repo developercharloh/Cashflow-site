@@ -5,6 +5,7 @@ import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { db, usersTable, kycSubmissionsTable, kycUploadCleanupRunsTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import { requireAuth, requireAdmin, type AuthRequest } from "../middlewares/requireAuth";
+import { notifyAdminTelegram } from "../lib/admin-telegram";
 
 const router = Router();
 const MAX_ID_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -222,6 +223,7 @@ router.post("/kyc/upload-documents", requireAuth, async (req: AuthRequest, res) 
         .where(eq(usersTable.id, req.userId!));
     });
 
+    await notifyAdminTelegram({ type: "kyc_request", userId: req.userId! });
     res.status(201).json({ ok: true, kycStatus: "pending_review" });
   } catch (err) {
     req.log.error({ err }, "Could not save KYC application");

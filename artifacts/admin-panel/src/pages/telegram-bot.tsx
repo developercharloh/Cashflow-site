@@ -547,15 +547,28 @@ export default function AdminTelegramBotPage() {
 
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="telegram-event-title">
             <h2 id="telegram-event-title" className="text-lg font-semibold text-slate-900">Notifications sent</h2>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {[
-                ["New signups", "Name and account ID"],
-                ["Confirmed top-ups", "Amount and payment method"],
-                ["Withdrawal requests", "Amount and payout method"],
-              ].map(([label, detail]) => (
+                {
+                  label: "New signups",
+                  sample: "👤 New user signup\nName: Example User\nUser ID: 1042",
+                },
+                {
+                  label: "KYC requests",
+                  sample: "🪪 New KYC request\nName: Example User\nUser ID: 1042\nStatus: Pending review",
+                },
+                {
+                  label: "Confirmed top-ups",
+                  sample: "✅ Wallet top-up confirmed\nName: Example User\nUser ID: 1042\nAmount: $10.00\nMethod: M-Pesa Express",
+                },
+                {
+                  label: "Withdrawal requests",
+                  sample: "💸 Withdrawal requested\nName: Example User\nUser ID: 1042\nAmount: $5.00\nMethod: M-Pesa",
+                },
+              ].map(({ label, sample }) => (
                 <li key={label} data-testid={`telegram-event-${label.toLowerCase().replace(/\s+/g, "-")}`} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                   <p className="text-sm font-semibold text-slate-900">{label}</p>
-                  <p className="mt-1 text-xs leading-5 text-slate-600">{detail}</p>
+                  <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-white/80 p-3 text-xs leading-5 text-slate-700">{sample}</pre>
                 </li>
               ))}
             </ul>

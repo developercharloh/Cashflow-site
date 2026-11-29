@@ -68,8 +68,13 @@ describe("admin Telegram bot settings", () => {
     expect(privateLink.getAttribute("href")).toBe("https://t.me/LipwaAlertsBot?start=one-time-code");
     expect(screen.getByText(/linked private chat/i)).toBeTruthy();
     expect(screen.getByTestId("telegram-event-new-signups")).toBeTruthy();
+    expect(screen.getByTestId("telegram-event-kyc-requests")).toBeTruthy();
     expect(screen.getByTestId("telegram-event-confirmed-top-ups")).toBeTruthy();
     expect(screen.getByTestId("telegram-event-withdrawal-requests")).toBeTruthy();
+    expect(screen.getByTestId("telegram-event-new-signups").textContent).toContain("👤 New user signup");
+    expect(screen.getByTestId("telegram-event-kyc-requests").textContent).toContain("🪪 New KYC request");
+    expect(screen.getByTestId("telegram-event-confirmed-top-ups").textContent).toContain("✅ Wallet top-up confirmed");
+    expect(screen.getByTestId("telegram-event-withdrawal-requests").textContent).toContain("💸 Withdrawal requested");
     expect(mocks.post).toHaveBeenCalledWith("/admin/telegram/configure", {});
   });
 
