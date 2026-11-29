@@ -8,6 +8,13 @@ const areas = [
   { icon: Sparkles, number: "04", title: "AI Training", detail: "AI response evaluation and data labeling against project guidelines." },
 ];
 
+const aboutAreas = [
+  { title: "Transcription", detail: "Convert audio and video recordings into accurate written text." },
+  { title: "Academic Writing", detail: "Explore research organization, proofreading, editing, and citation tasks—not graded coursework." },
+  { title: "Data Entry", detail: "Complete data collection, processing, and information management tasks." },
+  { title: "AI Training", detail: "Evaluate AI responses and label data according to project guidelines." },
+];
+
 export default function Landing() {
   return (
     <div className="min-h-[100dvh] bg-background text-foreground">
@@ -20,6 +27,7 @@ export default function Landing() {
           <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex" aria-label="Main navigation">
             <a data-testid="link-landing-work-nav" className="hover:text-foreground" href="#work">Work areas</a>
             <a data-testid="link-landing-features-nav" className="hover:text-foreground" href="#features">Other features</a>
+            <a data-testid="link-landing-about-nav" className="hover:text-foreground" href="#about-lipwa">About Lipwa Tasks</a>
           </nav>
           <div className="flex items-center gap-4">
             <Link href="/auth/login" data-testid="link-login" className="hidden text-sm font-semibold hover:text-primary sm:block">Log in</Link>
@@ -92,6 +100,38 @@ export default function Landing() {
               <article className="rounded-2xl border border-[#d4d2c8] bg-card p-5"><div className="flex items-center gap-3"><Landmark className="h-5 w-5 text-muted-foreground" /><h3 className="font-serif text-xl">Soft Loans <span className="font-sans text-xs text-muted-foreground">Coming Soon</span></h3></div><p className="mt-3 text-sm leading-6 text-muted-foreground">Soft Loans are not available yet.</p></article>
               <article className="rounded-2xl border border-[#d4d2c8] bg-card p-5"><div className="flex items-center gap-3"><CandlestickChart className="h-5 w-5 text-muted-foreground" /><h3 className="font-serif text-xl">Forex <span className="font-sans text-xs text-muted-foreground">Coming Soon</span></h3></div><p className="mt-3 text-sm leading-6 text-muted-foreground">Forex is not available yet. No forex trades or deposits are available.</p></article>
             </div>
+          </div>
+        </section>
+
+        <section id="about-lipwa" data-testid="section-lipwa-description" className="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-24">
+          <div className="grid gap-9 lg:grid-cols-[.85fr_1.15fr]">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[.2em] text-primary">About Lipwa Tasks</p>
+              <h2 className="mt-4 font-serif text-4xl leading-tight tracking-tight md:text-5xl">Welcome to Lipwa Tasks – Your Gateway to Online Earning!</h2>
+              <div className="mt-6 space-y-4 text-base leading-7 text-muted-foreground">
+                <p>Lipwa Tasks is an online earning platform designed to connect individuals with digital work opportunities and help them turn their skills, knowledge, and time into income.</p>
+                <p>Whether you are a beginner looking to earn online or an experienced freelancer seeking additional opportunities, Lipwa Tasks provides access to online tasks you can complete from the comfort of your home.</p>
+              </div>
+            </div>
+            <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
+              <h3 className="font-serif text-2xl">Available earning opportunities include:</h3>
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                {aboutAreas.map((area) => (
+                  <li key={area.title} data-testid={`description-category-${area.title.toLowerCase().replace(/\s+/g, "-")}`} className="rounded-xl bg-muted/60 p-4">
+                    <h4 className="font-semibold">{area.title}</h4>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{area.detail}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div className="mt-9 grid gap-6 border-t border-border pt-7 md:grid-cols-[1fr_auto] md:items-end">
+            <div className="space-y-4 text-base leading-7 text-muted-foreground">
+              <p>At Lipwa Tasks, our goal is to make online work more accessible by creating opportunities for individuals to develop their skills, gain experience, and earn through digital assignments.</p>
+              <p className="font-semibold text-foreground">Work Smart. Earn Online. Grow With Lipwa Tasks!</p>
+              <p className="font-serif text-xl text-foreground">Lipwa Tasks – Turning Your Skills and Time Into Opportunities.</p>
+            </div>
+            <Link href="/auth/register" data-testid="link-about-register" className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5">Get started <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </section>
 
