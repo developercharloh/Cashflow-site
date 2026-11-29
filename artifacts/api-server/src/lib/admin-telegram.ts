@@ -34,7 +34,7 @@ function safeText(value: unknown, maxLength = 120): string {
     .slice(0, maxLength);
 }
 
-function formatEvent(event: AdminTelegramEvent, name: string): string {
+function formatEvent(event: AdminTelegramEvent, name: string, uid: string): string {
   const title = {
     signup: "👤 New user signup",
     kyc_request: "🪪 New KYC request",
@@ -44,7 +44,7 @@ function formatEvent(event: AdminTelegramEvent, name: string): string {
   const lines = [
     title,
     `Name: ${name || "Unknown user"}`,
-    `User ID: ${event.userId}`,
+    `User ID: ${uid}`,
   ];
 
   if (event.type === "kyc_request") {
@@ -183,16 +183,19 @@ export async function notifyAdminTelegram(event: AdminTelegramEvent): Promise<vo
 
     const token = decryptTelegramBotToken(settings.encryptedBotToken);
     let name = "Unknown user";
+    let uid = "Unavailable";
     try {
-      const [user] = await db.select({ name: usersTable.name })
+      const [user] = await db.select({ name: usersTable.name, uid: usersTable.uid })
         .from(usersTable)
         .where(eq(usersTable.id, event.userId));
       name = safeText(user?.name) || name;
+      const publicUid = safeText(user?.uid, 10);
+      if (/^[A-Z0-9]{10}$/.test(publicUid)) uid = publicUid;
     } catch {
-      // Send the financial/account event with its ID even if user details cannot load.
+      // Do not expose the internal numeric database ID if user details cannot load.
     }
 
-    const result = await sendAdminTelegramText(token, settings.chatId, formatEvent(event, name));
+    const result = await sendAdminTelegramText(token, settings.chatId, formatEvent(event, name, uid));
     await recordAdminTelegramDelivery(result);
   } catch (error) {
     logger.warn({ error, event: event.type }, "Could not prepare an admin Telegram notification");

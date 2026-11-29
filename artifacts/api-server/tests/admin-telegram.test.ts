@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
   deliveryUpdates: [] as Record<string, unknown>[],
   warn: vi.fn(),
-  usersTable: { id: "users.id", name: "users.name" },
+  usersTable: { id: "users.id", name: "users.name", uid: "users.uid" },
   settingsTable: { id: "admin_telegram_settings.id" },
 }));
 
@@ -37,7 +37,7 @@ function queryFor(results: unknown[]) {
   return query;
 }
 
-function queueSettingsAndUser(name = "Maya\nInjected text") {
+function queueSettingsAndUser(name = "Maya\nInjected text", uid = "A1B2C3D4E5") {
   mocks.selectResults.push(
     [{
       id: 1,
@@ -45,7 +45,7 @@ function queueSettingsAndUser(name = "Maya\nInjected text") {
       botUsername: "LipwaTestBot",
       chatId: "12345",
     }],
-    [{ name }],
+    [{ name, uid }],
   );
 }
 
@@ -101,14 +101,32 @@ describe("admin Telegram notifications", () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(sent[0]).toMatchObject({
       chat_id: "12345",
-      text: "👤 New user signup\nName: Maya Injected text\nUser ID: 9",
+      text: "👤 New user signup\nName: Maya Injected text\nUser ID: A1B2C3D4E5",
     });
-    expect(sent[1].text).toBe("🪪 New KYC request\nName: Maya Injected text\nUser ID: 9\nStatus: Pending review");
+    expect(sent[1].text).toBe("🪪 New KYC request\nName: Maya Injected text\nUser ID: A1B2C3D4E5\nStatus: Pending review");
     expect(sent[2].text).toContain("✅ Wallet top-up confirmed\nName: Maya Injected text");
+    expect(sent[2].text).toContain("User ID: A1B2C3D4E5");
     expect(sent[2].text).toContain("Amount: $4.50\nMethod: M-Pesa Express");
     expect(sent[3].text).toContain("💸 Withdrawal requested\nName: Maya Injected text");
+    expect(sent[3].text).toContain("User ID: A1B2C3D4E5");
     expect(sent[3].text).toContain("Amount: $2.00\nMethod: mpesa");
     expect(sent.some((message) => /accountDetails|phone|password/i.test(message.text))).toBe(false);
+  });
+
+  it("never substitutes the internal numeric database ID when a public UID is unavailable", async () => {
+    queueSettingsAndUser("Maya", "1");
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true, result: { message_id: 1 } }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await notifyAdminTelegram({ type: "signup", userId: 1 });
+
+    const sent = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(sent.text).toContain("User ID: Unavailable");
+    expect(sent.text).not.toContain("User ID: 1");
   });
 
   it("does not send when there is no saved private chat", async () => {

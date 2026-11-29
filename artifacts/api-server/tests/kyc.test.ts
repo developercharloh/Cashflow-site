@@ -18,6 +18,8 @@ const mocks = vi.hoisted(() => ({
   logError: vi.fn(),
   logInfo: vi.fn(),
   notifyAdminTelegram: vi.fn(),
+  notificationValues: [] as Record<string, unknown>[],
+  notificationsTable: { id: "notifications.id" },
 }));
 
 vi.mock("@workspace/db", () => ({
@@ -27,6 +29,7 @@ vi.mock("@workspace/db", () => ({
     transaction: mocks.transaction,
   },
   usersTable: { id: "users.id", kycStatus: "users.kycStatus", kycSessionId: "users.kycSessionId" },
+  notificationsTable: mocks.notificationsTable,
   kycSubmissionsTable: {
     id: "kyc.id",
     userId: "kyc.userId",
@@ -171,7 +174,12 @@ beforeEach(() => {
   });
   mocks.transaction.mockImplementation(async (callback: (tx: unknown) => unknown) =>
     callback({
-      insert: vi.fn(() => ({ values: vi.fn(async () => undefined) })),
+      insert: vi.fn((table: unknown) => ({
+        values: vi.fn(async (values: Record<string, unknown>) => {
+          if (table === mocks.notificationsTable) mocks.notificationValues.push(values);
+          return undefined;
+        }),
+      })),
       update: vi.fn(() => ({
         set: vi.fn(() => ({ where: vi.fn(async () => undefined) })),
       })),
@@ -185,6 +193,7 @@ beforeEach(() => {
   mocks.logError.mockReset();
   mocks.logInfo.mockReset();
   mocks.notifyAdminTelegram.mockReset();
+  mocks.notificationValues.length = 0;
   mocks.head.mockReset();
   mocks.head.mockResolvedValue({ contentType: "image/jpeg", size: 10 });
   process.env.BLOB_READ_WRITE_TOKEN = "test-blob-token";
@@ -323,6 +332,29 @@ describe("private KYC routes", () => {
     });
     expect(response.status).toBe(400);
     expect(mocks.selectResults).toHaveLength(0);
+  });
+
+  it.each([
+    ["approve", undefined, "kyc_approved", "Identity verification approved"],
+    ["reject", "Image is unclear.", "kyc_rejected", "Identity verification not approved"],
+    ["resubmit", "Please upload a clearer image.", "kyc_resubmit_required", "KYC update needed"],
+  ] as const)("notifies the worker when KYC is %s", async (action, reason, type, title) => {
+    const app = createApp();
+    queueSelectResults(...authenticatedAdminReads(), [submissionRecord()]);
+
+    const response = await request(app, "/api/kyc/admin/submissions/42/review", {
+      method: "PUT",
+      token: "admin",
+      body: { action, ...(reason ? { rejectionReason: reason } : {}) },
+    });
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.ok).toBe(true);
+    expect(mocks.notificationValues).toHaveLength(1);
+    expect(mocks.notificationValues[0]).toMatchObject({ userId: 7, type, title });
+    if (reason) expect(mocks.notificationValues[0].message).toContain(reason);
+    else expect(mocks.notificationValues[0].message).toContain("approved");
   });
 
   it("serves front, back, and selfie images only to authenticated admins", async () => {

@@ -415,6 +415,12 @@ describe("direct M-Pesa package payments", () => {
     });
 
     expect(response.status).toBe(200);
+    expect(mocks.notificationValues).toMatchObject({
+      userId: 7,
+      type: "deposit",
+      title: "Deposit Confirmed",
+      message: "$2.50 has been credited to your wallet.",
+    });
     expect(mocks.notifyAdminTelegram).toHaveBeenCalledWith({
       type: "topup",
       userId: 7,

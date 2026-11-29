@@ -3,12 +3,41 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useQueryClient } from "@tanstack/react-query";
-import { Bell, CheckCheck, Loader2, Info, AlertCircle, Star, ArrowUpRight, TrendingUp } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import {
+  AlertCircle,
+  ArrowDownLeft,
+  ArrowUpRight,
+  Bell,
+  BriefcaseBusiness,
+  CheckCheck,
+  Loader2,
+  Info,
+  ShieldCheck,
+  Star,
+  TrendingUp,
+} from "lucide-react";
 import { motion } from "framer-motion";
+
+type NotificationItem = {
+  id: number;
+  type: string;
+  title: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+};
 
 const TYPE_ICON: Record<string, React.ReactNode> = {
   level_up: <TrendingUp className="w-4 h-4 text-purple-500" />,
+  deposit: <ArrowDownLeft className="w-4 h-4 text-green-600" />,
   withdrawal: <ArrowUpRight className="w-4 h-4 text-yellow-500" />,
+  kyc_approved: <ShieldCheck className="w-4 h-4 text-green-600" />,
+  kyc_rejected: <AlertCircle className="w-4 h-4 text-red-500" />,
+  kyc_resubmit_required: <ShieldCheck className="w-4 h-4 text-amber-600" />,
+  task_assigned: <BriefcaseBusiness className="w-4 h-4 text-blue-500" />,
+  task_bid_declined: <BriefcaseBusiness className="w-4 h-4 text-muted-foreground" />,
+  task_review: <CheckCheck className="w-4 h-4 text-green-500" />,
   bonus: <Star className="w-4 h-4 text-yellow-500" />,
   info: <Info className="w-4 h-4 text-blue-400" />,
   announcement: <AlertCircle className="w-4 h-4 text-primary" />,
@@ -17,21 +46,44 @@ const TYPE_ICON: Record<string, React.ReactNode> = {
 
 export default function Notifications() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const { data: notifications, isLoading } = useGetNotifications();
   const markReadMutation = useMarkNotificationRead();
   const markAllMutation = useMarkAllNotificationsRead();
+  const queryKey = getGetNotificationsQueryKey();
 
   const unreadCount = notifications?.filter(n => !n.isRead).length ?? 0;
 
   const handleMarkRead = (id: number) => {
+    const current = queryClient.getQueryData<NotificationItem[]>(queryKey);
+    if (!current) return;
+
+    queryClient.setQueryData<NotificationItem[]>(queryKey, current.map(n => n.id === id ? { ...n, isRead: true } : n));
     markReadMutation.mutate({ id }, {
-      onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetNotificationsQueryKey() })
+      onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+      onError: () => {
+        queryClient.setQueryData<NotificationItem[]>(queryKey, current => current?.map(n => n.id === id ? { ...n, isRead: false } : n));
+        void queryClient.invalidateQueries({ queryKey });
+        toast({ title: "Could not mark this notification as read", variant: "destructive" });
+      },
     });
   };
 
   const handleMarkAll = () => {
+    const current = queryClient.getQueryData<NotificationItem[]>(queryKey);
+    if (!current) return;
+    const unreadIds = new Set(current.filter(n => !n.isRead).map(n => n.id));
+
+    queryClient.setQueryData<NotificationItem[]>(queryKey, current.map(n => ({ ...n, isRead: true })));
     markAllMutation.mutate(undefined, {
-      onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetNotificationsQueryKey() })
+      onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+      onError: () => {
+        queryClient.setQueryData<NotificationItem[]>(queryKey, current => current?.map(n =>
+          unreadIds.has(n.id) ? { ...n, isRead: false } : n,
+        ));
+        void queryClient.invalidateQueries({ queryKey });
+        toast({ title: "Could not mark notifications as read", variant: "destructive" });
+      },
     });
   };
 
@@ -45,8 +97,8 @@ export default function Notifications() {
           </p>
         </div>
         {unreadCount > 0 && (
-          <Button variant="outline" onClick={handleMarkAll} disabled={markAllMutation.isPending} data-testid="button-mark-all-read">
-            <CheckCheck className="w-4 h-4 mr-2" />Mark All Read
+            <Button variant="outline" onClick={handleMarkAll} disabled={markAllMutation.isPending} data-testid="button-mark-all-read">
+              <CheckCheck className="w-4 h-4 mr-2" />Mark all as read
           </Button>
         )}
       </div>
@@ -87,7 +139,22 @@ export default function Notifications() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <p className={`text-sm font-medium ${!n.isRead ? "text-foreground" : "text-muted-foreground"}`}>{n.title}</p>
-                      {!n.isRead && <div className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-1.5" />}
+                      {!n.isRead && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 shrink-0 px-2 text-xs"
+                          disabled={markReadMutation.isPending}
+                          aria-label={`Mark "${n.title}" as read`}
+                          data-testid={`button-mark-read-${n.id}`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            handleMarkRead(n.id);
+                          }}
+                        >
+                          Mark as read
+                        </Button>
+                      )}
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">{n.message}</p>
                     <p className="text-xs text-muted-foreground mt-1">{new Date(n.createdAt).toLocaleString()}</p>

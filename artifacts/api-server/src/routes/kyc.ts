@@ -2,7 +2,7 @@ import { Router } from "express";
 import { Readable } from "node:stream";
 import { del, get, head, list } from "@vercel/blob";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
-import { db, usersTable, kycSubmissionsTable, kycUploadCleanupRunsTable } from "@workspace/db";
+import { db, kycSubmissionsTable, kycUploadCleanupRunsTable, notificationsTable, usersTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import { requireAuth, requireAdmin, type AuthRequest } from "../middlewares/requireAuth";
 import { notifyAdminTelegram } from "../lib/admin-telegram";
@@ -504,6 +504,29 @@ router.put("/kyc/admin/submissions/:id/review", requireAuth, requireAdmin, async
       await tx.update(usersTable).set({
         kycStatus: newUserStatus,
       }).where(eq(usersTable.id, sub.userId));
+
+      const notification = action === "approve"
+        ? {
+            type: "kyc_approved",
+            title: "Identity verification approved",
+            message: "Your KYC verification was approved.",
+          }
+        : action === "reject"
+          ? {
+              type: "kyc_rejected",
+              title: "Identity verification not approved",
+              message: `Your KYC verification was not approved. Reason: ${normalizedReason}`,
+            }
+          : {
+              type: "kyc_resubmit_required",
+              title: "KYC update needed",
+              message: `Please update and resubmit your verification documents. Reason: ${normalizedReason}`,
+            };
+
+      await tx.insert(notificationsTable).values({
+        userId: sub.userId,
+        ...notification,
+      });
     });
 
     res.json({
