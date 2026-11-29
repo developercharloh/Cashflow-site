@@ -1,19 +1,24 @@
 import { useGetKycStatus } from "@workspace/api-client-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import {
-  ShieldCheck, Clock3, Loader2, User, Mail, Star, CheckCircle, Headset, ChevronRight, Package, UsersRound,
+  ShieldCheck, Clock3, Loader2, User, Mail, Star, CheckCircle, Headset, ChevronRight, Package, UsersRound, LogOut,
 } from "lucide-react";
 
 export default function ProfilePage() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const [, setLocation] = useLocation();
   const { data: kyc, isLoading: kycLoading } = useGetKycStatus({
     query: { queryKey: ["kycStatus"], enabled: !!user, refetchInterval: 15_000 },
   });
   const isKycApproved = kyc?.kycStatus === "approved";
   const isKycUnderReview = (kyc?.kycStatus === "pending" && !!kyc?.submission) || kyc?.submission?.kycStatus === "pending_review";
   const needsCorrection = kyc?.kycStatus === "rejected" || kyc?.submission?.kycStatus === "resubmit_required";
+  const handleLogout = () => {
+    logout();
+    setLocation("/auth/login");
+  };
 
   return (
     <div className="px-4 pt-4 pb-24 space-y-5 max-w-lg mx-auto">
@@ -137,6 +142,17 @@ export default function ProfilePage() {
           )}
         </div>
       </div>
+
+      <Button
+        type="button"
+        variant="destructive"
+        data-testid="profile-signout-btn"
+        onClick={handleLogout}
+        className="w-full min-h-12 gap-2 rounded-2xl"
+      >
+        <LogOut className="h-4 w-4" aria-hidden="true" />
+        Sign out
+      </Button>
     </div>
   );
 }
