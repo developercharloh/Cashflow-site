@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
   insert: vi.fn(),
   verifyToken: vi.fn(),
+  notifyAdminTelegram: vi.fn(),
   userUpdateValues: undefined as Record<string, unknown> | undefined,
   notificationValues: undefined as Record<string, unknown> | undefined,
   transactionValues: undefined as Record<string, unknown> | undefined,
@@ -49,6 +50,10 @@ vi.mock("drizzle-orm", () => ({
 
 vi.mock("../src/lib/auth", () => ({
   verifyToken: mocks.verifyToken,
+}));
+
+vi.mock("../src/lib/admin-telegram", () => ({
+  notifyAdminTelegram: mocks.notifyAdminTelegram,
 }));
 
 function queryFor(results: unknown[]) {
@@ -145,6 +150,7 @@ beforeEach(() => {
   mocks.transactionValues = undefined;
   mocks.claimed = true;
   mocks.warn.mockClear();
+  mocks.notifyAdminTelegram.mockClear();
   mocks.verifyToken.mockImplementation((token: string) => token === "worker" ? { userId: 7, isAdmin: false } : null);
   mocks.select.mockImplementation(() => queryFor(mocks.selectResults.shift() ?? []));
   mocks.transaction.mockImplementation(async (callback: (tx: unknown) => unknown) => callback({
@@ -375,6 +381,46 @@ describe("direct M-Pesa package payments", () => {
     expect(response.status).toBe(200);
     expect(mocks.userUpdateValues).toMatchObject({ taskPackage: "silver" });
     expect(mocks.userUpdateValues).not.toHaveProperty("balance");
+  });
+
+  it("notifies the admin only after a wallet deposit is confirmed and credited", async () => {
+    mocks.selectResults.push([{
+      id: 45,
+      userId: 7,
+      type: "deposit",
+      amount: 2.5,
+      status: "pending",
+      method: "mpesa",
+      accountDetails: JSON.stringify({
+        externalReference: "dep_7_confirmed",
+        providerReference: "provider-ref-1",
+      }),
+    }]);
+    mocks.transaction.mockImplementation(async (callback: (tx: unknown) => unknown) =>
+      callback(activationTransactionDb(worker)),
+    );
+
+    const response = await request(createApp(), "/api/payhero/webhook", {
+      method: "POST",
+      body: {
+        status: true,
+        response: {
+          ExternalReference: "dep_7_confirmed",
+          CheckoutRequestID: "provider-ref-1",
+          Amount: 325,
+          ResultCode: 0,
+          Status: "Success",
+        },
+      },
+    });
+
+    expect(response.status).toBe(200);
+    expect(mocks.notifyAdminTelegram).toHaveBeenCalledWith({
+      type: "topup",
+      userId: 7,
+      amount: 2.5,
+      method: "M-Pesa Express",
+    });
   });
 
   it("rejects a callback with the wrong amount instead of granting package access", async () => {

@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { db, usersTable, transactionsTable, notificationsTable } from "@workspace/db";
 import { eq, sql, and } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../middlewares/requireAuth";
+import { notifyAdminTelegram } from "../lib/admin-telegram";
 
 const router = Router();
 
@@ -21,7 +22,7 @@ async function settleDeposit(
   userId: number,
   actualUsd: number,
 ): Promise<number | null> {
-  return db.transaction(async (tx) => {
+  const credited = await db.transaction(async (tx) => {
     // Claim: atomically transition pending → completed.
     // If another path already settled this, 0 rows are updated and we bail.
     const claimed = await tx.update(transactionsTable)
@@ -46,6 +47,16 @@ async function settleDeposit(
 
     return actualUsd;
   });
+
+  if (credited !== null) {
+    await notifyAdminTelegram({
+      type: "topup",
+      userId,
+      amount: credited,
+      method: "Paystack",
+    });
+  }
+  return credited;
 }
 
 // ─── Exchange rates ───────────────────────────────────────────────────────────
@@ -797,7 +808,7 @@ router.post("/paystack/webhook", async (req, res) => {
     // ── Settle the deposit inside a single serialized transaction ──────────────
     // A pg advisory lock (keyed on the reference string) serializes concurrent
     // webhook deliveries and the charge-endpoint race so only one path credits the wallet.
-    await db.transaction(async (tx) => {
+    const newlyCredited = await db.transaction(async (tx) => {
       // Derive a stable 63-bit lock key from the reference string (fits pg bigint)
       let lockKey = 0n;
       for (let i = 0; i < reference.length; i++) {
@@ -813,13 +824,13 @@ router.post("/paystack/webhook", async (req, res) => {
       const row = rows[0];
 
       if (row) {
-        if (row.status !== "pending") return; // already settled by another path
+        if (row.status !== "pending") return false; // already settled by another path
         // Claim + credit + notify inline (can't nest db.transaction() for settleDeposit)
         const claimed = await tx.update(transactionsTable)
           .set({ status: "completed", amount: actualUsd })
           .where(and(eq(transactionsTable.id, row.id), eq(transactionsTable.status, "pending")))
           .returning({ id: transactionsTable.id });
-        if (claimed.length === 0) return; // shouldn't happen under the advisory lock
+        if (claimed.length === 0) return false; // shouldn't happen under the advisory lock
         await tx.update(usersTable).set({
           balance: sql`${usersTable.balance} + ${actualUsd}`,
           totalEarned: sql`${usersTable.totalEarned} + ${actualUsd}`,
@@ -828,6 +839,7 @@ router.post("/paystack/webhook", async (req, res) => {
           userId, type: "deposit", title: "Deposit Successful",
           message: `$${actualUsd.toFixed(2)} has been added to your wallet.`,
         });
+        return true;
       } else {
         // No row at all — rare edge case (charge request failed before pre-insert,
         // or webhook arrived from a flow that bypassed the charge endpoint).
@@ -849,8 +861,18 @@ router.post("/paystack/webhook", async (req, res) => {
           userId, type: "deposit", title: "Deposit Successful",
           message: `$${actualUsd.toFixed(2)} has been added to your wallet.`,
         });
+        return true;
       }
     });
+
+    if (newlyCredited) {
+      await notifyAdminTelegram({
+        type: "topup",
+        userId: Number(userId),
+        amount: actualUsd,
+        method: "Paystack",
+      });
+    }
   }
 
   if (event.event === "transfer.success") {

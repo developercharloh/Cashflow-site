@@ -4,6 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { timingSafeEqual } from "node:crypto";
 import { hashPassword, comparePassword, signToken, generateReferralCode, generateResetToken } from "../lib/auth";
 import { requireAuth, type AuthRequest } from "../middlewares/requireAuth";
+import { notifyAdminTelegram } from "../lib/admin-telegram";
 
 const router = Router();
 const adminLoginAttempts = new Map<string, { count: number; resetAt: number }>();
@@ -103,6 +104,7 @@ router.post("/auth/register", async (req, res) => {
       return createdUser;
     });
 
+    await notifyAdminTelegram({ type: "signup", userId: user.id });
     const token = signToken({ userId: user.id, isAdmin: user.isAdmin });
     res.status(201).json({
       user: sanitizeUser(user),

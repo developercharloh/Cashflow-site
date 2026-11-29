@@ -15,6 +15,7 @@ import {
   type TaskPackageCode,
 } from "../lib/task-package-billing";
 import { normalizeMpesaPhone } from "../lib/mpesa-phone";
+import { notifyAdminTelegram } from "../lib/admin-telegram";
 
 const router = Router();
 const DEPOSIT_RATE_KES = 130;
@@ -110,7 +111,7 @@ async function settleDeposit(
   userId: number,
   amountUsd: number,
 ): Promise<number | null> {
-  return db.transaction(async (tx) => {
+  const credited = await db.transaction(async (tx) => {
     const claimed = await tx.update(transactionsTable)
       .set({ status: "completed", amount: amountUsd, rejectionReason: null })
       .where(and(
@@ -135,6 +136,16 @@ async function settleDeposit(
 
     return amountUsd;
   });
+
+  if (credited !== null) {
+    await notifyAdminTelegram({
+      type: "topup",
+      userId,
+      amount: credited,
+      method: "M-Pesa Express",
+    });
+  }
+  return credited;
 }
 
 async function reconcileDeposit(transaction: {

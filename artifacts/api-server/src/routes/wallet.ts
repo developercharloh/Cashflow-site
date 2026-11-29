@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db, usersTable, transactionsTable, notificationsTable } from "@workspace/db";
 import { eq, desc, sql, and, lt } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../middlewares/requireAuth";
+import { notifyAdminTelegram } from "../lib/admin-telegram";
 
 const router = Router();
 
@@ -114,6 +115,13 @@ router.post("/wallet/withdraw", requireAuth, async (req: AuthRequest, res) => {
       type: "withdrawal",
       title: "Withdrawal Pending",
       message: "Your withdrawal request is pending.",
+    });
+
+    await notifyAdminTelegram({
+      type: "withdrawal",
+      userId: req.userId!,
+      amount: amountUsd,
+      method: normalizedMethod,
     });
 
     res.json({
