@@ -1335,6 +1335,13 @@ paths:
             type: string
             enum: [active, open, replied, resolved, all]
             default: active
+        - name: search
+          in: query
+          required: false
+          description: Case-insensitive partial match against the worker's name, email, or UID
+          schema:
+            type: string
+            maxLength: 120
       responses:
         "200":
           description: Support threads with worker details and latest message

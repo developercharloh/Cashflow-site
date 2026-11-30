@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { ArrowDownLeft, ArrowLeft, Check, Loader2, MessageCircle, RefreshCw, Send } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowDownLeft, ArrowLeft, Check, Loader2, MessageCircle, RefreshCw, Search, Send, X } from "lucide-react";
 import { get, getBlob, post } from "../api";
 import type { AdminSupportThread, AdminSupportThreadDetail, SupportMessage } from "@workspace/api-client-react";
 import { SupportMessageImages } from "@/components/support-message-images";
@@ -53,6 +53,8 @@ function MessageRow({ message, workerName }: { message: SupportMessage; workerNa
 
 export default function SupportPage() {
   const [status, setStatus] = useState<StatusFilter>("active");
+  const [search, setSearch] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
   const [threads, setThreads] = useState<AdminSupportThread[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [showConversationOnMobile, setShowConversationOnMobile] = useState(false);
@@ -65,11 +67,16 @@ export default function SupportPage() {
   const [listError, setListError] = useState("");
   const [detailError, setDetailError] = useState("");
   const [sendError, setSendError] = useState("");
+  const listRequestId = useRef(0);
 
   const loadThreads = useCallback(async (quiet = false) => {
+    const requestId = ++listRequestId.current;
     if (!quiet) setListLoading(true);
     try {
-      const result = await get<AdminSupportThread[]>(`/admin/support/threads?status=${status}`);
+      const query = new URLSearchParams({ status });
+      if (appliedSearch) query.set("search", appliedSearch);
+      const result = await get<AdminSupportThread[]>(`/admin/support/threads?${query.toString()}`);
+      if (requestId !== listRequestId.current) return;
       setThreads(result);
       setListError("");
       setSelectedId((current) =>
@@ -78,11 +85,16 @@ export default function SupportPage() {
           : result[0]?.id ?? null,
       );
     } catch (error) {
-      setListError(readableError(error));
+      if (requestId === listRequestId.current) setListError(readableError(error));
     } finally {
-      if (!quiet) setListLoading(false);
+      if (!quiet && requestId === listRequestId.current) setListLoading(false);
     }
-  }, [status]);
+  }, [appliedSearch, status]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setAppliedSearch(search.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     void loadThreads();
@@ -189,6 +201,32 @@ export default function SupportPage() {
         ))}
       </div>
 
+      <div className="relative max-w-xl">
+        <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+        <label htmlFor="support-thread-search" className="sr-only">Search by worker name, email, or UID</label>
+        <input
+          id="support-thread-search"
+          data-testid="input-support-thread-search"
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search by name, email, or UID"
+          maxLength={120}
+          className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-10 text-sm text-slate-100 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        />
+        {search && (
+          <button
+            type="button"
+            data-testid="button-clear-support-search"
+            onClick={() => setSearch("")}
+            aria-label="Clear support search"
+            className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
       <div className="grid min-h-[560px] overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 lg:grid-cols-[minmax(260px,340px)_1fr]">
         <aside className={`${showConversationOnMobile ? "hidden lg:block" : ""} border-b border-slate-800 lg:border-b-0 lg:border-r`} aria-label="Support conversations">
           {listLoading ? (
@@ -196,13 +234,16 @@ export default function SupportPage() {
           ) : listError ? (
             <div role="alert" className="p-5 text-center text-sm text-red-300">{listError}</div>
           ) : !threads.length ? (
-            <div className="p-6 text-center text-sm text-slate-500">No conversations in this view.</div>
+            <div data-testid="empty-support-search" className="p-6 text-center text-sm text-slate-500">
+              {appliedSearch ? `No conversations found for “${appliedSearch}”.` : "No conversations in this view."}
+            </div>
           ) : (
             <ul className="max-h-[65dvh] divide-y divide-slate-800 overflow-y-auto lg:max-h-[560px]">
               {threads.map((thread) => (
                 <li key={thread.id}>
                   <button
                     type="button"
+                    data-testid={`button-support-thread-${thread.id}`}
                     onClick={() => {
                       setSelectedId(thread.id);
                       setShowConversationOnMobile(true);

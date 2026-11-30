@@ -41,7 +41,7 @@ const detail = {
 beforeEach(() => {
   Object.defineProperty(window, "innerWidth", { configurable: true, value: 375 });
   mocks.get.mockImplementation(async (path: string) => {
-    if (path === "/admin/support/threads?status=active") return [thread];
+    if (path.startsWith("/admin/support/threads?status=active")) return [thread];
     if (path === `/admin/support/threads/${thread.id}`) return detail;
     return [];
   });
@@ -94,5 +94,44 @@ describe("admin support inbox", () => {
         { body: "I will check this for you." },
       );
     });
+  });
+
+  it("searches by identity and opens the exact matching conversation", async () => {
+    render(<SupportPage />);
+    const search = screen.getByRole("searchbox", { name: "Search by worker name, email, or UID" });
+
+    fireEvent.change(search, { target: { value: "worker@exa" } });
+
+    await waitFor(() => {
+      expect(mocks.get).toHaveBeenCalledWith(
+        "/admin/support/threads?status=active&search=worker%40exa",
+      );
+    });
+    fireEvent.click(await screen.findByRole("button", { name: /Charles Worker/ }));
+
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith(`/admin/support/threads/${thread.id}`));
+    expect(screen.getByRole("heading", { name: "Charles Worker" })).toBeTruthy();
+    expect(screen.getAllByText("worker@example.test").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("UID: QZ4KM89P2X").length).toBeGreaterThan(1);
+  });
+
+  it("shows empty search results and restores conversations when cleared", async () => {
+    mocks.get.mockImplementation(async (path: string) => {
+      if (path.includes("search=missing")) return [];
+      if (path.startsWith("/admin/support/threads?status=active")) return [thread];
+      if (path === `/admin/support/threads/${thread.id}`) return detail;
+      return [];
+    });
+    render(<SupportPage />);
+    const search = screen.getByRole("searchbox", { name: "Search by worker name, email, or UID" });
+
+    fireEvent.change(search, { target: { value: "missing" } });
+
+    expect((await screen.findByTestId("empty-support-search")).textContent)
+      .toContain("No conversations found for “missing”.");
+    fireEvent.click(screen.getByRole("button", { name: "Clear support search" }));
+
+    expect(await screen.findByRole("button", { name: /Charles Worker/ })).toBeTruthy();
+    expect((search as HTMLInputElement).value).toBe("");
   });
 });

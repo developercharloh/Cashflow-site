@@ -1023,9 +1023,13 @@ export const GetSupportMessageImageParams = zod.object({
  * @summary List worker support threads
  */
 export const adminListSupportThreadsQueryStatusDefault = `active`;
+export const adminListSupportThreadsQuerySearchMax = 120;
+
+
 
 export const AdminListSupportThreadsQueryParams = zod.object({
-  "status": zod.enum(['active', 'open', 'replied', 'resolved', 'all']).default(adminListSupportThreadsQueryStatusDefault)
+  "status": zod.enum(['active', 'open', 'replied', 'resolved', 'all']).default(adminListSupportThreadsQueryStatusDefault),
+  "search": zod.coerce.string().max(adminListSupportThreadsQuerySearchMax).optional().describe('Case-insensitive partial match against the worker\'s name, email, or UID')
 })
 
 export const AdminListSupportThreadsResponseItem = zod.object({

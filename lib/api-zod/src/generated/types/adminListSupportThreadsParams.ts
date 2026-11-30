@@ -9,4 +9,9 @@ import type { AdminListSupportThreadsStatus } from './adminListSupportThreadsSta
 
 export type AdminListSupportThreadsParams = {
 status?: AdminListSupportThreadsStatus;
+/**
+ * Case-insensitive partial match against the worker's name, email, or UID
+ * @maxLength 120
+ */
+search?: string;
 };

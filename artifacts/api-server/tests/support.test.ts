@@ -13,7 +13,10 @@ const mocks = vi.hoisted(() => ({
   head: vi.fn(),
   get: vi.fn(),
   handleUpload: vi.fn(),
+  and: vi.fn(),
   inArray: vi.fn(),
+  ilike: vi.fn(),
+  or: vi.fn(),
   insertedMessage: undefined as unknown,
   logError: vi.fn(),
 }));
@@ -34,14 +37,17 @@ vi.mock("@workspace/db", () => ({
     status: "support_threads.status",
     updatedAt: "support_threads.updatedAt",
   },
-  usersTable: { id: "users.id", uid: "users.uid" },
+  usersTable: { id: "users.id", uid: "users.uid", name: "users.name", email: "users.email" },
 }));
 
 vi.mock("drizzle-orm", () => ({
+  and: mocks.and,
   asc: vi.fn(),
   desc: vi.fn(),
   eq: vi.fn(),
+  ilike: mocks.ilike,
   inArray: mocks.inArray,
+  or: mocks.or,
 }));
 
 vi.mock("@vercel/blob", () => ({ get: mocks.get, head: mocks.head }));
@@ -143,7 +149,14 @@ beforeEach(() => {
     }),
   );
   mocks.head.mockReset();
+  mocks.and.mockReset();
   mocks.inArray.mockReset();
+  mocks.ilike.mockReset();
+  mocks.or.mockReset();
+  mocks.and.mockImplementation((...conditions: unknown[]) => ({ type: "and", conditions }));
+  mocks.inArray.mockImplementation((...args: unknown[]) => ({ type: "inArray", args }));
+  mocks.ilike.mockImplementation((field: unknown, pattern: string) => ({ type: "ilike", field, pattern }));
+  mocks.or.mockImplementation((...conditions: unknown[]) => ({ type: "or", conditions }));
   mocks.head.mockResolvedValue({ size: 1024, contentType: "image/jpeg" });
   mocks.get.mockReset();
   mocks.get.mockImplementation(async () => ({
@@ -323,6 +336,58 @@ describe("private support image uploads", () => {
     expect(response.status).toBe(200);
     expect(mocks.inArray).toHaveBeenNthCalledWith(1, "support_threads.status", ["open", "replied"]);
     expect(result[0]).toMatchObject({ workerUid: "QZ4KM89P2X", status: "replied" });
+  });
+
+  it("searches live and resolved conversations by partial worker identity", async () => {
+    queueSelectResults(
+      [userRecord(1, true)],
+      [{
+        thread: { ...thread, status: "resolved" },
+        workerId: 7,
+        workerUid: "QZ4KM89P2X",
+        workerName: "Charles Worker",
+        workerEmail: "worker@example.test",
+      }],
+      [message],
+    );
+
+    const response = await request(
+      createApp(),
+      "/api/admin/support/threads?status=all&search=%20charles%20",
+      { token: "admin" },
+    );
+    const result = await response.json() as Array<{ status: string; workerUid: string }>;
+
+    expect(response.status).toBe(200);
+    expect(mocks.ilike).toHaveBeenNthCalledWith(1, "users.name", "%charles%");
+    expect(mocks.ilike).toHaveBeenNthCalledWith(2, "users.email", "%charles%");
+    expect(mocks.ilike).toHaveBeenNthCalledWith(3, "users.uid", "%charles%");
+    expect(mocks.or).toHaveBeenCalledTimes(1);
+    expect(result[0]).toMatchObject({ status: "resolved", workerUid: "QZ4KM89P2X" });
+  });
+
+  it("combines identity search with the selected status filter", async () => {
+    queueSelectResults([userRecord(1, true)], [], []);
+    const response = await request(
+      createApp(),
+      "/api/admin/support/threads?status=active&search=charles",
+      { token: "admin" },
+    );
+
+    expect(response.status).toBe(200);
+    expect(mocks.and).toHaveBeenCalledTimes(1);
+    expect(mocks.inArray).toHaveBeenCalledWith("support_threads.status", ["open", "replied"]);
+  });
+
+  it("rejects support searches longer than 120 characters", async () => {
+    queueSelectResults([userRecord(1, true)]);
+    const response = await request(
+      createApp(),
+      `/api/admin/support/threads?search=${"a".repeat(121)}`,
+      { token: "admin" },
+    );
+
+    expect(response.status).toBe(400);
   });
 
   it("serves a private image to its owner and admins, but not other workers", async () => {

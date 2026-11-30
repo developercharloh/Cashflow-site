@@ -1394,6 +1394,11 @@ export type RequestSupportImageUpload200 = { [key: string]: unknown };
 
 export type AdminListSupportThreadsParams = {
 status?: AdminListSupportThreadsStatus;
+/**
+ * Case-insensitive partial match against the worker's name, email, or UID
+ * @maxLength 120
+ */
+search?: string;
 };
 
 export type AdminListSupportThreadsStatus = typeof AdminListSupportThreadsStatus[keyof typeof AdminListSupportThreadsStatus];

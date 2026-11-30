@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 import { Router } from "express";
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or } from "drizzle-orm";
 import { get, head } from "@vercel/blob";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import {
@@ -305,11 +305,23 @@ router.get("/admin/support/threads", requireAdmin, async (req: AuthRequest, res)
     return;
   }
 
-  const conditions = parsed.data.status === "all"
+  const statusCondition = parsed.data.status === "all"
     ? undefined
     : parsed.data.status === "active"
       ? inArray(supportThreadsTable.status, ["open", "replied"])
       : eq(supportThreadsTable.status, parsed.data.status);
+  const searchTerm = parsed.data.search?.trim();
+  const escapedSearch = searchTerm?.replace(/[\\%_]/g, "\\$&");
+  const searchCondition = escapedSearch
+    ? or(
+        ilike(usersTable.name, `%${escapedSearch}%`),
+        ilike(usersTable.email, `%${escapedSearch}%`),
+        ilike(usersTable.uid, `%${escapedSearch}%`),
+      )
+    : undefined;
+  const conditions = statusCondition && searchCondition
+    ? and(statusCondition, searchCondition)
+    : statusCondition ?? searchCondition;
   const rows = await db
     .select({
       thread: supportThreadsTable,
