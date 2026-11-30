@@ -7,7 +7,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { db, adminTelegramSettingsTable, usersTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { logger } from "./logger";
 
 type AdminTelegramEvent =
@@ -54,7 +54,12 @@ function safeSupportPreview(body: string, hasImage: boolean): string {
   return hasImage ? "Image attachment (not included)" : "No safe text preview available";
 }
 
-function formatEvent(event: AdminTelegramEvent, name: string, uid: string): string {
+function formatEvent(
+  event: AdminTelegramEvent,
+  name: string,
+  uid: string,
+  totalUsers: number | null = null,
+): string {
   const title = {
     signup: "👤 New user signup",
     kyc_request: "🪪 New KYC request",
@@ -68,7 +73,9 @@ function formatEvent(event: AdminTelegramEvent, name: string, uid: string): stri
     `User ID: ${uid}`,
   ];
 
-  if (event.type === "kyc_request") {
+  if (event.type === "signup") {
+    lines.push(`Total users: ${totalUsers ?? "Unavailable"}`);
+  } else if (event.type === "kyc_request") {
     lines.push("Status: Pending review");
   } else if (event.type === "topup" || event.type === "withdrawal") {
     lines.push(`Amount: $${event.amount.toFixed(2)}`);
@@ -208,6 +215,7 @@ export async function notifyAdminTelegram(event: AdminTelegramEvent): Promise<vo
     const token = decryptTelegramBotToken(settings.encryptedBotToken);
     let name = "Unknown user";
     let uid = "Unavailable";
+    let totalUsers: number | null = null;
     try {
       const [user] = await db.select({ name: usersTable.name, uid: usersTable.uid })
         .from(usersTable)
@@ -219,7 +227,16 @@ export async function notifyAdminTelegram(event: AdminTelegramEvent): Promise<vo
       // Do not expose the internal numeric database ID if user details cannot load.
     }
 
-    const result = await sendAdminTelegramText(token, settings.chatId, formatEvent(event, name, uid));
+    if (event.type === "signup") {
+      try {
+        const [userCount] = await db.select({ totalUsers: count() }).from(usersTable);
+        totalUsers = userCount?.totalUsers ?? null;
+      } catch (error) {
+        logger.warn({ error }, "Could not load total users for Telegram signup notification");
+      }
+    }
+
+    const result = await sendAdminTelegramText(token, settings.chatId, formatEvent(event, name, uid, totalUsers));
     await recordAdminTelegramDelivery(result);
   } catch (error) {
     logger.warn({ error, event: event.type }, "Could not prepare an admin Telegram notification");

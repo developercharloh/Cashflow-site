@@ -22,6 +22,7 @@ vi.mock("@workspace/db", () => ({
 
 vi.mock("drizzle-orm", () => ({
   eq: vi.fn((column: unknown, value: unknown) => ({ column, value })),
+  count: vi.fn(() => "count(*)"),
 }));
 
 vi.mock("../src/lib/logger", () => ({
@@ -33,11 +34,13 @@ function queryFor(results: unknown[]) {
   query = {
     from: vi.fn(() => query),
     where: vi.fn(async () => results),
+    then: (resolve: (value: unknown[]) => unknown, reject: (reason: unknown) => unknown) =>
+      Promise.resolve(results).then(resolve, reject),
   };
   return query;
 }
 
-function queueSettingsAndUser(name = "Maya\nInjected text", uid = "A1B2C3D4E5") {
+function queueSettingsAndUser(name = "Maya\nInjected text", uid = "A1B2C3D4E5", totalUsers?: number) {
   mocks.selectResults.push(
     [{
       id: 1,
@@ -47,6 +50,7 @@ function queueSettingsAndUser(name = "Maya\nInjected text", uid = "A1B2C3D4E5") 
     }],
     [{ name, uid }],
   );
+  if (totalUsers !== undefined) mocks.selectResults.push([{ totalUsers }]);
 }
 
 beforeEach(() => {
@@ -71,7 +75,7 @@ afterEach(() => {
 
 describe("admin Telegram notifications", () => {
   it("sends emoji-labeled signup, KYC, top-up, and withdrawal summaries", async () => {
-    queueSettingsAndUser();
+    queueSettingsAndUser(undefined, undefined, 13);
     queueSettingsAndUser();
     queueSettingsAndUser();
     queueSettingsAndUser();
@@ -101,7 +105,7 @@ describe("admin Telegram notifications", () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(sent[0]).toMatchObject({
       chat_id: "12345",
-      text: "👤 New user signup\nName: Maya Injected text\nUser ID: A1B2C3D4E5",
+      text: "👤 New user signup\nName: Maya Injected text\nUser ID: A1B2C3D4E5\nTotal users: 13",
     });
     expect(sent[1].text).toBe("🪪 New KYC request\nName: Maya Injected text\nUser ID: A1B2C3D4E5\nStatus: Pending review");
     expect(sent[2].text).toContain("✅ Wallet top-up confirmed\nName: Maya Injected text");
@@ -126,6 +130,7 @@ describe("admin Telegram notifications", () => {
 
     const sent = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
     expect(sent.text).toContain("User ID: Unavailable");
+    expect(sent.text).toContain("Total users: Unavailable");
     expect(sent.text).not.toContain("User ID: 1");
   });
 
