@@ -403,7 +403,7 @@ export default function BinaryTradingPage() {
                     <GraduationCap className="w-4 h-4 text-amber-400" />
                     <p className="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Task Earn Trading Academy</p>
                   </div>
-                  <h3 className="text-base font-extrabold text-white leading-tight">Master Forex &amp; Binary Options</h3>
+                  <h3 className="text-base font-extrabold text-white leading-tight">Master Binary Options</h3>
                   <p className="text-[11px] text-white/60 mt-0.5 leading-snug">Professional mentorship, trading documents &amp; live classes.</p>
                 </div>
                 <div className="text-right shrink-0">
@@ -416,7 +416,7 @@ export default function BinaryTradingPage() {
                   { icon: Video, text: "Live Free Classes" },
                   { icon: Users2, text: "1-on-1 Mentorship" },
                   { icon: FileText, text: "Trading Documents" },
-                  { icon: BookOpen, text: "Forex & Binary Ops" },
+                  { icon: BookOpen, text: "Binary Options" },
                 ].map(({ icon: Icon, text }) => (
                   <div key={text} className="flex items-center gap-1.5 text-white/70 text-[11px]">
                     <Icon className="w-3 h-3 text-amber-400 shrink-0" />
