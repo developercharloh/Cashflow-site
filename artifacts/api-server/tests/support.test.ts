@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   head: vi.fn(),
   get: vi.fn(),
   handleUpload: vi.fn(),
+  inArray: vi.fn(),
   insertedMessage: undefined as unknown,
   logError: vi.fn(),
 }));
@@ -33,14 +34,14 @@ vi.mock("@workspace/db", () => ({
     status: "support_threads.status",
     updatedAt: "support_threads.updatedAt",
   },
-  usersTable: { id: "users.id" },
+  usersTable: { id: "users.id", uid: "users.uid" },
 }));
 
 vi.mock("drizzle-orm", () => ({
   asc: vi.fn(),
   desc: vi.fn(),
   eq: vi.fn(),
-  inArray: vi.fn(),
+  inArray: mocks.inArray,
 }));
 
 vi.mock("@vercel/blob", () => ({ get: mocks.get, head: mocks.head }));
@@ -142,6 +143,7 @@ beforeEach(() => {
     }),
   );
   mocks.head.mockReset();
+  mocks.inArray.mockReset();
   mocks.head.mockResolvedValue({ size: 1024, contentType: "image/jpeg" });
   mocks.get.mockReset();
   mocks.get.mockImplementation(async () => ({
@@ -284,6 +286,7 @@ describe("private support image uploads", () => {
       [{
         thread,
         workerId: 7,
+        workerUid: "QZ4KM89P2X",
         workerName: "Charles Worker",
         workerEmail: "worker@example.test",
       }],
@@ -296,8 +299,30 @@ describe("private support image uploads", () => {
     expect(result[0]).toMatchObject({
       workerName: "Charles Worker",
       workerEmail: "worker@example.test",
+      workerUid: "QZ4KM89P2X",
       latestMessage: "📷 Image attachment",
     });
+  });
+
+  it("lists open and replied threads as live and returns the worker's full UID", async () => {
+    queueSelectResults(
+      [userRecord(1, true)],
+      [{
+        thread: { ...thread, status: "replied" },
+        workerId: 7,
+        workerUid: "QZ4KM89P2X",
+        workerName: "Charles Worker",
+        workerEmail: "worker@example.test",
+      }],
+      [message],
+    );
+
+    const response = await request(createApp(), "/api/admin/support/threads?status=active", { token: "admin" });
+    const result = await response.json() as Array<{ workerUid: string; status: string }>;
+
+    expect(response.status).toBe(200);
+    expect(mocks.inArray).toHaveBeenNthCalledWith(1, "support_threads.status", ["open", "replied"]);
+    expect(result[0]).toMatchObject({ workerUid: "QZ4KM89P2X", status: "replied" });
   });
 
   it("serves a private image to its owner and admins, but not other workers", async () => {

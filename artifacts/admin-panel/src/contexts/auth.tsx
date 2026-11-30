@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { post } from "@/api";
+import { post } from "../api";
 
 interface AdminUser {
   id: number;

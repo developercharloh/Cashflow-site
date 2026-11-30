@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { get, patch } from "@/api";
+import { get, patch } from "../api";
 import { RefreshCw, CheckCircle, XCircle, ChevronDown, ChevronUp } from "lucide-react";
 
 interface Withdrawal {

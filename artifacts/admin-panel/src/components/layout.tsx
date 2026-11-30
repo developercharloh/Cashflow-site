@@ -1,8 +1,8 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { useAuth } from "@/contexts/auth";
+import { useAuth } from "../contexts/auth";
 import {
-  LayoutDashboard, Users, CheckSquare, Wallet2, ShieldCheck,
+  LayoutDashboard, Users, CheckSquare, Wallet2, ShieldCheck, MessageCircle,
   Activity, LogOut, Menu, X, ChevronRight,
 } from "lucide-react";
 import { clsx } from "clsx";
@@ -10,6 +10,7 @@ import { clsx } from "clsx";
 const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/activity", label: "Activity", icon: Activity },
+  { to: "/support", label: "Support inbox", icon: MessageCircle },
   { to: "/users", label: "Users", icon: Users },
   { to: "/tasks", label: "Tasks", icon: CheckSquare },
   { to: "/withdrawals", label: "Withdrawals", icon: Wallet2 },

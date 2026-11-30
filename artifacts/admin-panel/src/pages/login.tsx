@@ -1,6 +1,6 @@
 import { useState, useEffect, FormEvent } from "react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/contexts/auth";
+import { useAuth } from "../contexts/auth";
 import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 
 export default function Login() {

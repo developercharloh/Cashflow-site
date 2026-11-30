@@ -10,6 +10,7 @@ import type { AdminSupportThreadStatus } from './adminSupportThreadStatus';
 export interface AdminSupportThread {
   id: number;
   workerId: number;
+  workerUid: string;
   workerName: string;
   workerEmail: string;
   status: AdminSupportThreadStatus;

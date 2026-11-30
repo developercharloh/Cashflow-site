@@ -1021,6 +1021,7 @@ export const AdminSupportThreadStatus = {
 export interface AdminSupportThread {
   id: number;
   workerId: number;
+  workerUid: string;
   workerName: string;
   workerEmail: string;
   status: AdminSupportThreadStatus;
@@ -1399,6 +1400,7 @@ export type AdminListSupportThreadsStatus = typeof AdminListSupportThreadsStatus
 
 
 export const AdminListSupportThreadsStatus = {
+  active: 'active',
   open: 'open',
   replied: 'replied',
   resolved: 'resolved',

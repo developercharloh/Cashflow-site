@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { get } from "@/api";
+import { get } from "../api";
 import { RefreshCw, Users, Wallet2, CheckSquare, TrendingUp, Star } from "lucide-react";
 
 interface AdminUser {

@@ -1,10 +1,18 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { ArrowDownLeft, Check, Loader2, MessageCircle, RefreshCw, Send } from "lucide-react";
-import { get, getBlob, post } from "@/api";
+import { ArrowDownLeft, ArrowLeft, Check, Loader2, MessageCircle, RefreshCw, Send } from "lucide-react";
+import { get, getBlob, post } from "../api";
 import type { AdminSupportThread, AdminSupportThreadDetail, SupportMessage } from "@workspace/api-client-react";
 import { SupportMessageImages } from "@/components/support-message-images";
 
-type StatusFilter = "open" | "replied" | "resolved" | "all";
+type StatusFilter = "active" | "open" | "replied" | "resolved" | "all";
+
+const FILTERS: { value: StatusFilter; label: string }[] = [
+  { value: "active", label: "All live" },
+  { value: "open", label: "Needs reply" },
+  { value: "replied", label: "Waiting on worker" },
+  { value: "resolved", label: "Resolved" },
+  { value: "all", label: "All conversations" },
+];
 
 function readableError(error: unknown) {
   return error instanceof Error ? error.message : "Please try again.";
@@ -27,12 +35,12 @@ function waitingAge(updatedAt: string) {
 const fetchSupportImage = (messageId: number, index: number) =>
   getBlob(`/support/messages/${messageId}/images/${index}`);
 
-function MessageRow({ message }: { message: SupportMessage }) {
+function MessageRow({ message, workerName }: { message: SupportMessage; workerName: string }) {
   const fromAdmin = message.authorType === "admin";
   return (
     <div className={`flex ${fromAdmin ? "justify-end" : "justify-start"}`}>
       <article className={`max-w-[88%] rounded-2xl px-4 py-3 ${fromAdmin ? "bg-blue-600 text-white" : "border border-slate-700 bg-slate-800 text-slate-100"}`}>
-        <p className="mb-1 text-[11px] font-semibold opacity-70">{fromAdmin ? "You · Support" : "Worker"}</p>
+        <p className="mb-1 text-[11px] font-semibold opacity-70">{fromAdmin ? "You · Support" : workerName}</p>
         {message.body && <p className="whitespace-pre-wrap break-words text-sm leading-6">{message.body}</p>}
         <SupportMessageImages messageId={message.id} images={message.images} fetchImage={fetchSupportImage} />
         <time className="mt-2 block text-right text-[10px] opacity-60" dateTime={message.createdAt}>
@@ -44,9 +52,10 @@ function MessageRow({ message }: { message: SupportMessage }) {
 }
 
 export default function SupportPage() {
-  const [status, setStatus] = useState<StatusFilter>("open");
+  const [status, setStatus] = useState<StatusFilter>("active");
   const [threads, setThreads] = useState<AdminSupportThread[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [showConversationOnMobile, setShowConversationOnMobile] = useState(false);
   const [detail, setDetail] = useState<AdminSupportThreadDetail | null>(null);
   const [body, setBody] = useState("");
   const [listLoading, setListLoading] = useState(true);
@@ -154,33 +163,34 @@ export default function SupportPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Worker support</h1>
-          <p className="mt-1 text-sm text-slate-400">Review worker conversations and reply from the admin workspace.</p>
+          <h1 className="text-2xl font-bold text-white">Support inbox</h1>
+          <p className="mt-1 text-sm text-slate-400">See every live user conversation, identify the account, then reply in its thread.</p>
         </div>
         <button type="button" onClick={() => void loadThreads()} className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white">
           <RefreshCw className="h-3.5 w-3.5" /> Refresh
         </button>
       </header>
 
-      <div className="flex flex-wrap gap-2" aria-label="Filter support threads">
-        {(["open", "replied", "resolved", "all"] as const).map((item) => (
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter support threads">
+        {FILTERS.map((filter) => (
           <button
-            key={item}
+            key={filter.value}
             type="button"
             onClick={() => {
-              setStatus(item);
+              setStatus(filter.value);
               setSelectedId(null);
+              setShowConversationOnMobile(false);
             }}
-            aria-pressed={status === item}
-            className={`rounded-xl border px-3 py-2 text-xs font-semibold capitalize ${status === item ? "border-blue-500 bg-blue-600 text-white" : "border-slate-700 bg-slate-800 text-slate-400 hover:text-white"}`}
+            aria-pressed={status === filter.value}
+            className={`rounded-xl border px-3 py-2 text-xs font-semibold ${status === filter.value ? "border-blue-500 bg-blue-600 text-white" : "border-slate-700 bg-slate-800 text-slate-400 hover:text-white"}`}
           >
-            {item === "open" ? "Needs reply" : item === "replied" ? "Waiting on worker" : item === "resolved" ? "Resolved" : "All conversations"}
+            {filter.label}
           </button>
         ))}
       </div>
 
       <div className="grid min-h-[560px] overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 lg:grid-cols-[minmax(260px,340px)_1fr]">
-        <aside className="border-b border-slate-800 lg:border-b-0 lg:border-r" aria-label="Support conversations">
+        <aside className={`${showConversationOnMobile ? "hidden lg:block" : ""} border-b border-slate-800 lg:border-b-0 lg:border-r`} aria-label="Support conversations">
           {listLoading ? (
             <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-blue-400" /></div>
           ) : listError ? (
@@ -188,12 +198,15 @@ export default function SupportPage() {
           ) : !threads.length ? (
             <div className="p-6 text-center text-sm text-slate-500">No conversations in this view.</div>
           ) : (
-            <ul className="max-h-[300px] divide-y divide-slate-800 overflow-y-auto lg:max-h-[560px]">
+            <ul className="max-h-[65dvh] divide-y divide-slate-800 overflow-y-auto lg:max-h-[560px]">
               {threads.map((thread) => (
                 <li key={thread.id}>
                   <button
                     type="button"
-                    onClick={() => setSelectedId(thread.id)}
+                    onClick={() => {
+                      setSelectedId(thread.id);
+                      setShowConversationOnMobile(true);
+                    }}
                     aria-current={selectedId === thread.id ? "true" : undefined}
                     className={`w-full p-4 text-left transition-colors ${selectedId === thread.id ? "bg-blue-950/60" : "hover:bg-slate-800/70"}`}
                   >
@@ -204,6 +217,7 @@ export default function SupportPage() {
                       </span>
                     </div>
                     <span className="mt-1 block truncate text-xs text-slate-500">{thread.workerEmail}</span>
+                    <span className="mt-1 block text-[10px] font-medium text-blue-300">UID: {thread.workerUid}</span>
                     <span className="mt-2 block line-clamp-2 text-xs leading-5 text-slate-400">{thread.latestMessage}</span>
                     <div className="mt-2 flex items-center justify-between gap-2">
                       {thread.status === "open" && (
@@ -225,7 +239,7 @@ export default function SupportPage() {
           )}
         </aside>
 
-        <section className="flex min-w-0 flex-col" aria-label="Selected support conversation">
+        <section className={`${showConversationOnMobile ? "flex" : "hidden lg:flex"} min-w-0 flex-col`} aria-label="Selected support conversation">
           {!selectedId ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center text-slate-500">
               <MessageCircle className="h-9 w-9" />
@@ -239,12 +253,22 @@ export default function SupportPage() {
             <>
               <header className="border-b border-slate-800 p-4 sm:p-5">
                 <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowConversationOnMobile(false)}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-2 text-xs font-semibold text-slate-300 hover:text-white lg:hidden"
+                    aria-label="Back to all live tickets"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    Inbox
+                  </button>
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blue-900/60 text-blue-200">
                     <ArrowDownLeft className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
                     <h2 className="truncate font-semibold text-white">{selected?.workerName ?? "Worker"}</h2>
                     <p className="truncate text-xs text-slate-500">{selected?.workerEmail}</p>
+                    <p className="mt-1 text-[10px] font-medium text-blue-300">UID: {selected?.workerUid}</p>
                   </div>
                   <span className={`ml-auto shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${selected?.status === "open" ? "bg-amber-900/50 text-amber-300" : selected?.status === "resolved" ? "bg-slate-700 text-slate-300" : "bg-emerald-900/50 text-emerald-300"}`}>
                     {statusLabel(selected?.status)}
@@ -263,7 +287,7 @@ export default function SupportPage() {
                 )}
               </header>
               <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5" aria-live="polite">
-                {detail?.messages.map((message: SupportMessage) => <MessageRow key={message.id} message={message} />)}
+                {detail?.messages.map((message: SupportMessage) => <MessageRow key={message.id} message={message} workerName={detail.thread.workerName} />)}
                 {!detail?.messages.length && <p className="py-10 text-center text-sm text-slate-500">No messages in this conversation yet.</p>}
               </div>
               {selected?.status === "resolved" && (

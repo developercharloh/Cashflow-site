@@ -1022,15 +1022,16 @@ export const GetSupportMessageImageParams = zod.object({
 /**
  * @summary List worker support threads
  */
-export const adminListSupportThreadsQueryStatusDefault = `open`;
+export const adminListSupportThreadsQueryStatusDefault = `active`;
 
 export const AdminListSupportThreadsQueryParams = zod.object({
-  "status": zod.enum(['open', 'replied', 'resolved', 'all']).default(adminListSupportThreadsQueryStatusDefault)
+  "status": zod.enum(['active', 'open', 'replied', 'resolved', 'all']).default(adminListSupportThreadsQueryStatusDefault)
 })
 
 export const AdminListSupportThreadsResponseItem = zod.object({
   "id": zod.number(),
   "workerId": zod.number(),
+  "workerUid": zod.string(),
   "workerName": zod.string(),
   "workerEmail": zod.string(),
   "status": zod.enum(['open', 'replied', 'resolved']),
@@ -1056,6 +1057,7 @@ export const AdminGetSupportThreadResponse = zod.object({
   "thread": zod.object({
   "id": zod.number(),
   "workerId": zod.number(),
+  "workerUid": zod.string(),
   "workerName": zod.string(),
   "workerEmail": zod.string(),
   "status": zod.enum(['open', 'replied', 'resolved']),
@@ -1107,6 +1109,7 @@ export const AdminResolveSupportThreadResponse = zod.object({
   "thread": zod.object({
   "id": zod.number(),
   "workerId": zod.number(),
+  "workerUid": zod.string(),
   "workerName": zod.string(),
   "workerEmail": zod.string(),
   "status": zod.enum(['open', 'replied', 'resolved']),

@@ -1333,8 +1333,8 @@ paths:
           required: false
           schema:
             type: string
-            enum: [open, replied, resolved, all]
-            default: open
+            enum: [active, open, replied, resolved, all]
+            default: active
       responses:
         "200":
           description: Support threads with worker details and latest message
@@ -3541,12 +3541,14 @@ components:
 
     AdminSupportThread:
       type: object
-      required: [id, workerId, workerName, workerEmail, status, latestMessage, createdAt, updatedAt]
+      required: [id, workerId, workerUid, workerName, workerEmail, status, latestMessage, createdAt, updatedAt]
       properties:
         id:
           type: integer
         workerId:
           type: integer
+        workerUid:
+          type: string
         workerName:
           type: string
         workerEmail:

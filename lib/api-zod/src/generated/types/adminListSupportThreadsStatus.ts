@@ -10,6 +10,7 @@ export type AdminListSupportThreadsStatus = typeof AdminListSupportThreadsStatus
 
 
 export const AdminListSupportThreadsStatus = {
+  active: 'active',
   open: 'open',
   replied: 'replied',
   resolved: 'resolved',

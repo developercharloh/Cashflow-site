@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 import { Router } from "express";
-import { asc, desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { get, head } from "@vercel/blob";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import {
@@ -77,6 +77,7 @@ async function getAdminThread(threadId: number) {
     .select({
       thread: supportThreadsTable,
       workerId: usersTable.id,
+      workerUid: usersTable.uid,
       workerName: usersTable.name,
       workerEmail: usersTable.email,
     })
@@ -98,6 +99,7 @@ async function getAdminThread(threadId: number) {
     thread: {
       id: row.thread.id,
       workerId: row.workerId,
+      workerUid: row.workerUid,
       workerName: row.workerName,
       workerEmail: row.workerEmail,
       status: row.thread.status,
@@ -305,11 +307,14 @@ router.get("/admin/support/threads", requireAdmin, async (req: AuthRequest, res)
 
   const conditions = parsed.data.status === "all"
     ? undefined
-    : eq(supportThreadsTable.status, parsed.data.status);
+    : parsed.data.status === "active"
+      ? inArray(supportThreadsTable.status, ["open", "replied"])
+      : eq(supportThreadsTable.status, parsed.data.status);
   const rows = await db
     .select({
       thread: supportThreadsTable,
       workerId: usersTable.id,
+      workerUid: usersTable.uid,
       workerName: usersTable.name,
       workerEmail: usersTable.email,
     })
@@ -317,9 +322,7 @@ router.get("/admin/support/threads", requireAdmin, async (req: AuthRequest, res)
     .innerJoin(usersTable, eq(supportThreadsTable.userId, usersTable.id))
     .where(conditions)
     .orderBy(
-      parsed.data.status === "open"
-        ? asc(supportThreadsTable.updatedAt)
-        : desc(supportThreadsTable.updatedAt),
+      desc(supportThreadsTable.updatedAt),
     )
     .limit(200);
 
@@ -338,9 +341,10 @@ router.get("/admin/support/threads", requireAdmin, async (req: AuthRequest, res)
     }
   }
 
-  res.json(AdminListSupportThreadsResponse.parse(rows.map(({ thread, workerId, workerName, workerEmail }) => ({
+  res.json(AdminListSupportThreadsResponse.parse(rows.map(({ thread, workerId, workerUid, workerName, workerEmail }) => ({
     id: thread.id,
     workerId,
+    workerUid,
     workerName,
     workerEmail,
     status: thread.status,

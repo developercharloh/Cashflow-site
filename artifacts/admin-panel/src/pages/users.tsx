@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { get, patch } from "@/api";
+import { get, patch } from "../api";
 import { Search, Shield, ShieldOff, ChevronDown, ChevronUp, X, RefreshCw } from "lucide-react";
 
 interface AdminUser {
