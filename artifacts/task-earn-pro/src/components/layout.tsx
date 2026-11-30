@@ -1,14 +1,13 @@
 import { ReactNode, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { Home, Search, Wallet, Landmark, CandlestickChart, UserRound, Headset } from "lucide-react";
+import { Home, Search, Wallet, Landmark, UserRound, Headset } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Home",       icon: Home },
   { href: "/tasks",     label: "Work",       icon: Search },
   { href: "/wallet",    label: "Wallet",   icon: Wallet },
   { href: "/loans",     label: "Soft Loans", icon: Landmark },
-  { href: "/forex",     label: "Forex",      icon: CandlestickChart },
 ];
 
 function BottomNav() {

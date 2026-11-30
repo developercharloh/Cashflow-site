@@ -175,11 +175,11 @@ export default function Register() {
           <div>
             <p className="text-4xl font-extrabold leading-tight mb-3">Find work with<br />the details up front.</p>
             <p className="text-white/60 text-sm leading-relaxed">
-              Explore Academic Writing, Data Entry, Transcription, and AI Training categories. Your Wallet is available; Simple Quiz, Soft Loans, and Forex are coming soon.
+              Explore Academic Writing, Data Entry, Transcription, and AI Training categories. Your Wallet is available; Simple Quiz and Soft Loans are coming soon.
             </p>
           </div>
           <div className="space-y-2">
-            {["Expert written and file tasks across four categories", "Admin reviews submissions before rewards are credited", "Simple Quiz, Soft Loans, and Forex are coming soon"].map(t => (
+            {["Expert written and file tasks across four categories", "Admin reviews submissions before rewards are credited", "Simple Quiz and Soft Loans are coming soon"].map(t => (
               <div key={t} className="flex items-center gap-2 text-sm text-white/70">
                 <span className="text-emerald-400">✓</span> {t}
               </div>

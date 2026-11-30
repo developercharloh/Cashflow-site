@@ -25,7 +25,6 @@ import AdminLogin from "@/pages/admin/login";
 import AdminDashboard from "@/pages/admin";
 import QuizPage from "@/pages/quiz";
 import LoansPage from "@/pages/loans";
-import ForexPage from "@/pages/forex";
 import SupportPage from "@/pages/support";
 
 const queryClient = new QueryClient({
@@ -49,7 +48,6 @@ function Router() {
         <Route path="/quiz"                component={QuizPage} />
         <Route path="/wallet"              component={WalletPage} />
         <Route path="/loans"               component={LoansPage} />
-        <Route path="/forex"               component={ForexPage} />
         <Route path="/auth/login"          component={Login} />
         <Route path="/auth/register"       component={Register} />
         <Route path="/auth/forgot-password" component={ForgotPassword} />

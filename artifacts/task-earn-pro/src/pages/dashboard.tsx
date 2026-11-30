@@ -1,5 +1,5 @@
 import { useGetDashboardStats } from "@workspace/api-client-react";
-import { AlertCircle, ArrowRight, AudioLines, BookOpenCheck, Clock3, FileSpreadsheet, Headset, Landmark, Package, ShieldCheck, Sparkles, UsersRound, WalletCards, CandlestickChart } from "lucide-react";
+import { AlertCircle, ArrowRight, AudioLines, BookOpenCheck, Clock3, FileSpreadsheet, Headset, Landmark, Package, ShieldCheck, Sparkles, UsersRound, WalletCards } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -76,10 +76,6 @@ export default function Dashboard() {
         <Link href="/loans" data-testid="link-home-soft-loans" className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 transition-transform hover:-translate-y-0.5">
           <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground"><Landmark className="h-5 w-5" /></div>
           <div className="flex-1"><p className="font-mono text-[9px] uppercase tracking-[.17em] text-muted-foreground">Coming soon</p><h2 className="mt-1 font-serif text-xl">Soft Loans</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">Not available yet.</p></div><ArrowRight className="h-4 w-4 text-muted-foreground" />
-        </Link>
-        <Link href="/forex" data-testid="link-home-forex" className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 transition-transform hover:-translate-y-0.5">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground"><CandlestickChart className="h-5 w-5" /></div>
-          <div className="flex-1"><p className="font-mono text-[9px] uppercase tracking-[.17em] text-muted-foreground">Coming soon</p><h2 className="mt-1 font-serif text-xl">Forex</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">No trading or deposits are available yet.</p></div><ArrowRight className="h-4 w-4 text-muted-foreground" />
         </Link>
       </section>
     </div>

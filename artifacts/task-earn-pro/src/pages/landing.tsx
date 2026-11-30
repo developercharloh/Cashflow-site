@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowDown, ArrowRight, AudioLines, BookOpenCheck, Check, ClipboardList, FileSpreadsheet, Landmark, ShieldCheck, Sparkles, WalletCards, CandlestickChart } from "lucide-react";
+import { ArrowDown, ArrowRight, AudioLines, BookOpenCheck, Check, ClipboardList, FileSpreadsheet, Landmark, ShieldCheck, Sparkles, WalletCards } from "lucide-react";
 
 const areas = [
   { icon: BookOpenCheck, number: "01", title: "Academic Writing", detail: "Technical editing and research organization for engineering and computer science, plus citation and proofreading tasks—not graded coursework." },
@@ -98,7 +98,6 @@ export default function Landing() {
                <article className="rounded-2xl border border-[#d4d2c8] bg-card p-5" data-testid="feature-simple-quiz-coming-soon"><div className="flex items-center gap-3"><ClipboardList className="h-5 w-5 text-muted-foreground" /><h3 className="font-serif text-xl">Simple Quiz <span className="font-sans text-xs text-muted-foreground">Coming Soon</span></h3></div><p className="mt-3 text-sm leading-6 text-muted-foreground">Simple Quiz is not available yet.</p></article>
               <article className="rounded-2xl border border-[#d4d2c8] bg-card p-5"><div className="flex items-center gap-3"><WalletCards className="h-5 w-5 text-primary" /><h3 className="font-serif text-xl">Wallet</h3></div><p className="mt-3 text-sm leading-6 text-muted-foreground">Review your account balance and wallet activity in the existing wallet.</p></article>
               <article className="rounded-2xl border border-[#d4d2c8] bg-card p-5"><div className="flex items-center gap-3"><Landmark className="h-5 w-5 text-muted-foreground" /><h3 className="font-serif text-xl">Soft Loans <span className="font-sans text-xs text-muted-foreground">Coming Soon</span></h3></div><p className="mt-3 text-sm leading-6 text-muted-foreground">Soft Loans are not available yet.</p></article>
-              <article className="rounded-2xl border border-[#d4d2c8] bg-card p-5"><div className="flex items-center gap-3"><CandlestickChart className="h-5 w-5 text-muted-foreground" /><h3 className="font-serif text-xl">Forex <span className="font-sans text-xs text-muted-foreground">Coming Soon</span></h3></div><p className="mt-3 text-sm leading-6 text-muted-foreground">Forex is not available yet. No forex trades or deposits are available.</p></article>
             </div>
           </div>
         </section>
