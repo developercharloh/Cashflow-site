@@ -3,11 +3,11 @@ name: Lipwa Tasks hosting
 description: Hosting and migration constraints for Lipwa Tasks production
 ---
 
-Production must not depend on Replit hosting. Neon Postgres was chosen for the database, and transferring existing user data and files was approved.
+Production must not depend on Replit hosting. The user says the project has moved to a new Vercel account and wants all production components migrated or reconnected there, including Neon. Neon is a separate provider, so its database must be moved to the intended Neon account/org or explicitly retained and securely reconnected to the new Vercel project.
 
-**Why:** The user is concerned the app would go offline if they stop paying for Replit.
+**Why:** The user wants the new Vercel account to be the production home for the project and its dependencies.
 
-**How to apply:** Move the API, database, file storage, and public/admin frontends to external hosting before cutover. Keep Replit only as a temporary source for one-time data migration, not as a production runtime dependency.
+**How to apply:** Before any cutover, inventory the old and new Vercel projects, domains, environment variables, deploy hooks, API routes, storage, and Neon ownership/configuration. Preserve existing production data; verify connectivity and app behavior on the destination before switching traffic. Keep Replit only as a temporary source for one-time migration, not as a production runtime dependency.
 
 ## Vercel shared environment variables
 - PayHero and other shared secrets are stored as team-level Vercel variables, not project-level variables. Verify that each shared variable is linked to the intended project and targets Production.
