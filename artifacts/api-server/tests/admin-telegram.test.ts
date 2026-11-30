@@ -118,7 +118,7 @@ describe("admin Telegram notifications", () => {
   });
 
   it("never substitutes the internal numeric database ID when a public UID is unavailable", async () => {
-    queueSettingsAndUser("Maya", "1");
+    queueSettingsAndUser("Maya", "1", 13);
     const fetchMock = vi.fn(async () => ({
       ok: true,
       status: 200,
@@ -130,8 +130,23 @@ describe("admin Telegram notifications", () => {
 
     const sent = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
     expect(sent.text).toContain("User ID: Unavailable");
-    expect(sent.text).toContain("Total users: Unavailable");
+    expect(sent.text).toContain("Total users: 13");
+    expect(sent.text).not.toContain("Total users: Unavailable");
     expect(sent.text).not.toContain("User ID: 1");
+  });
+
+  it("does not send a signup alert with a missing total instead of a number", async () => {
+    queueSettingsAndUser("Maya", "A1B2C3D4E5");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(notifyAdminTelegram({ type: "signup", userId: 9 })).resolves.toBeUndefined();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mocks.warn).toHaveBeenCalledWith(
+      expect.objectContaining({ event: "signup" }),
+      "Could not prepare an admin Telegram notification",
+    );
   });
 
   it("sends a support inbox link with a short preview that omits sensitive lines and numbers", async () => {
@@ -191,7 +206,7 @@ describe("admin Telegram notifications", () => {
   });
 
   it("retries one failed send and never throws into the user action", async () => {
-    queueSettingsAndUser("Maya");
+    queueSettingsAndUser("Maya", "A1B2C3D4E5", 13);
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({ ok: false, status: 503, json: async () => ({ ok: false }) })
       .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ ok: true, result: {} }) });

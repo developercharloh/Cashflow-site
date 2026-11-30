@@ -58,7 +58,7 @@ function formatEvent(
   event: AdminTelegramEvent,
   name: string,
   uid: string,
-  totalUsers: number | null = null,
+  totalUsers?: number,
 ): string {
   const title = {
     signup: "👤 New user signup",
@@ -74,7 +74,10 @@ function formatEvent(
   ];
 
   if (event.type === "signup") {
-    lines.push(`Total users: ${totalUsers ?? "Unavailable"}`);
+    if (typeof totalUsers !== "number") {
+      throw new Error("A numeric user total is required for signup notifications.");
+    }
+    lines.push(`Total users: ${totalUsers}`);
   } else if (event.type === "kyc_request") {
     lines.push("Status: Pending review");
   } else if (event.type === "topup" || event.type === "withdrawal") {
@@ -215,7 +218,7 @@ export async function notifyAdminTelegram(event: AdminTelegramEvent): Promise<vo
     const token = decryptTelegramBotToken(settings.encryptedBotToken);
     let name = "Unknown user";
     let uid = "Unavailable";
-    let totalUsers: number | null = null;
+    let totalUsers: number | undefined;
     try {
       const [user] = await db.select({ name: usersTable.name, uid: usersTable.uid })
         .from(usersTable)
@@ -228,12 +231,11 @@ export async function notifyAdminTelegram(event: AdminTelegramEvent): Promise<vo
     }
 
     if (event.type === "signup") {
-      try {
-        const [userCount] = await db.select({ totalUsers: count() }).from(usersTable);
-        totalUsers = userCount?.totalUsers ?? null;
-      } catch (error) {
-        logger.warn({ error }, "Could not load total users for Telegram signup notification");
+      const [userCount] = await db.select({ totalUsers: count() }).from(usersTable);
+      if (!Number.isSafeInteger(userCount?.totalUsers) || userCount.totalUsers < 0) {
+        throw new Error("Could not determine the total user count for Telegram signup notification.");
       }
+      totalUsers = userCount.totalUsers;
     }
 
     const result = await sendAdminTelegramText(token, settings.chatId, formatEvent(event, name, uid, totalUsers));
