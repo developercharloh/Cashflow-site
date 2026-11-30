@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   or: vi.fn(),
   insertedMessage: undefined as unknown,
   logError: vi.fn(),
+  notifyAdminTelegram: vi.fn(),
 }));
 
 vi.mock("@workspace/db", () => ({
@@ -59,6 +60,9 @@ vi.mock("../src/lib/auth", () => ({
     if (token === "admin") return { userId: 1, isAdmin: true };
     return null;
   }),
+}));
+vi.mock("../src/lib/admin-telegram", () => ({
+  notifyAdminTelegram: mocks.notifyAdminTelegram,
 }));
 
 const thread = {
@@ -125,6 +129,7 @@ function queueSelectResults(...results: unknown[][]) {
 beforeEach(() => {
   mocks.selectResults.length = 0;
   mocks.insertedMessage = undefined;
+  mocks.notifyAdminTelegram.mockReset();
   mocks.select.mockImplementation(() => {
     const result = mocks.selectResults.shift() ?? [];
     let query: Record<string, unknown> & { then: Promise<unknown>["then"] };
@@ -279,6 +284,37 @@ describe("private support image uploads", () => {
     expect(response.status).toBe(201);
     expect(mocks.head).not.toHaveBeenCalled();
     expect(result.messages[0]).toMatchObject({ body: "I need help", images: [] });
+    expect(mocks.notifyAdminTelegram).toHaveBeenCalledTimes(1);
+    expect(mocks.notifyAdminTelegram).toHaveBeenCalledWith({
+      type: "support_message",
+      userId: 7,
+      body: "I need help",
+      hasImage: false,
+    });
+  });
+
+  it("sends one admin alert for an image-only message without including its image path", async () => {
+    queueSelectResults(
+      [userRecord(7)],
+      [thread],
+      [thread],
+      [{ ...message, body: "", imagePaths: ["/objects/uploads/support/7/photo.jpg"] }],
+    );
+    const response = await request(createApp(), "/api/support/thread/messages", {
+      method: "POST",
+      token: "worker",
+      body: { imagePaths: ["/objects/uploads/support/7/photo.jpg"] },
+    });
+
+    expect(response.status).toBe(201);
+    expect(mocks.notifyAdminTelegram).toHaveBeenCalledTimes(1);
+    expect(mocks.notifyAdminTelegram).toHaveBeenCalledWith({
+      type: "support_message",
+      userId: 7,
+      body: "",
+      hasImage: true,
+    });
+    expect(JSON.stringify(mocks.notifyAdminTelegram.mock.calls)).not.toContain("/objects/");
   });
 
   it("rejects a message with an attachment path belonging to another user", async () => {

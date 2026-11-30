@@ -20,6 +20,7 @@ import {
   supportThreadsTable,
   usersTable,
 } from "@workspace/db";
+import { notifyAdminTelegram } from "../lib/admin-telegram";
 import { requireAdmin, requireAuth, type AuthRequest } from "../middlewares/requireAuth";
 
 const router = Router();
@@ -247,6 +248,12 @@ router.post("/support/thread/messages", requireAuth, async (req: AuthRequest, re
   }
 
   await insertMessage(thread.id, "worker", userId, body, "open", imagePaths);
+  await notifyAdminTelegram({
+    type: "support_message",
+    userId,
+    body,
+    hasImage: imagePaths.length > 0,
+  });
   res.status(201).json(await getWorkerThread(userId));
 });
 

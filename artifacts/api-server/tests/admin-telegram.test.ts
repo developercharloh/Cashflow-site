@@ -129,6 +129,52 @@ describe("admin Telegram notifications", () => {
     expect(sent.text).not.toContain("User ID: 1");
   });
 
+  it("sends a support inbox link with a short preview that omits sensitive lines and numbers", async () => {
+    queueSettingsAndUser("Maya", "A1B2C3D4E5");
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true, result: { message_id: 1 } }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await notifyAdminTelegram({
+      type: "support_message",
+      userId: 9,
+      body: "I need help with my balance. Call me at +254 712 345 678.\nMy M-Pesa payout is 0712345678.\nPlease check this soon.",
+      hasImage: true,
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const sent = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(sent.text).toContain("💬 New support message");
+    expect(sent.text).toContain("Name: Maya\nUser ID: A1B2C3D4E5");
+    expect(sent.text).toContain("Message preview: I need help with my balance. Call me at [number removed]. Please check this soon.");
+    expect(sent.text).toContain("Open support inbox: https://taskearn-admin.vercel.app/admin/support");
+    expect(sent.text).not.toMatch(/254|712|payout|imagePaths|photo/i);
+  });
+
+  it("does not include image content or credential values in an image-only alert", async () => {
+    queueSettingsAndUser("Maya");
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true, result: { message_id: 1 } }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await notifyAdminTelegram({
+      type: "support_message",
+      userId: 9,
+      body: "My password is secret123",
+      hasImage: true,
+    });
+
+    const sent = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(sent.text).toContain("Message preview: Image attachment (not included)");
+    expect(sent.text).not.toContain("secret123");
+  });
+
   it("does not send when there is no saved private chat", async () => {
     mocks.selectResults.push([]);
     const fetchMock = vi.fn();

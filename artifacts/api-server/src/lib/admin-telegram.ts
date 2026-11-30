@@ -14,7 +14,12 @@ type AdminTelegramEvent =
   | { type: "signup"; userId: number }
   | { type: "kyc_request"; userId: number }
   | { type: "topup"; userId: number; amount: number; method: string }
-  | { type: "withdrawal"; userId: number; amount: number; method: string };
+  | { type: "withdrawal"; userId: number; amount: number; method: string }
+  | { type: "support_message"; userId: number; body: string; hasImage: boolean };
+
+const ADMIN_SUPPORT_INBOX_URL = "https://taskearn-admin.vercel.app/admin/support";
+const SENSITIVE_SUPPORT_LINE =
+  /\b(password|passcode|pin|otp|one[- ]time code|verification code|login code|secret|token|credential|api key|access key|private key|payout|withdrawal|bank|account number|account details|paybill|till number|m-?pesa|mobile money|beneficiary|routing number|swift|iban)\b/i;
 
 type TelegramApiResponse =
   | { ok: true; result: unknown }
@@ -34,12 +39,28 @@ function safeText(value: unknown, maxLength = 120): string {
     .slice(0, maxLength);
 }
 
+function safeSupportPreview(body: string, hasImage: boolean): string {
+  const lines = body
+    .replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, " ")
+    .split(/\r?\n/)
+    .filter((line) => !SENSITIVE_SUPPORT_LINE.test(line))
+    .map((line) => line
+      .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[email removed]")
+      .replace(/https?:\/\/\S+/gi, "[link removed]")
+      .replace(/(?<!\w)\+?\d[\d\s().-]{5,}\d(?!\w)/g, "[number removed]"))
+    .join(" ");
+  const preview = safeText(lines, 180);
+  if (preview) return preview;
+  return hasImage ? "Image attachment (not included)" : "No safe text preview available";
+}
+
 function formatEvent(event: AdminTelegramEvent, name: string, uid: string): string {
   const title = {
     signup: "👤 New user signup",
     kyc_request: "🪪 New KYC request",
     topup: "✅ Wallet top-up confirmed",
     withdrawal: "💸 Withdrawal requested",
+    support_message: "💬 New support message",
   }[event.type];
   const lines = [
     title,
@@ -52,6 +73,9 @@ function formatEvent(event: AdminTelegramEvent, name: string, uid: string): stri
   } else if (event.type === "topup" || event.type === "withdrawal") {
     lines.push(`Amount: $${event.amount.toFixed(2)}`);
     lines.push(`Method: ${safeText(event.method, 60) || "Not specified"}`);
+  } else if (event.type === "support_message") {
+    lines.push(`Message preview: ${safeSupportPreview(event.body, event.hasImage)}`);
+    lines.push(`Open support inbox: ${ADMIN_SUPPORT_INBOX_URL}`);
   }
 
   return lines.join("\n");
