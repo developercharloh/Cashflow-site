@@ -131,6 +131,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               ["/admin/withdrawals", "Withdrawals"],
               ["/admin/kyc", "KYC"],
               ["/admin/analytics", "Analytics"],
+              ["/admin/support", "Support tickets"],
               ["/admin/support-bot", "Support Bot"],
             ].map(([href, label]) => (
               <Link key={href} href={href} aria-current={location === href ? "page" : undefined} className={`flex min-h-11 items-center justify-center gap-1.5 rounded-md px-2.5 py-2 text-center text-xs font-medium sm:min-h-10 sm:px-3 ${location === href ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>

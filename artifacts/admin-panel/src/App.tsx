@@ -14,7 +14,7 @@ import AdminAuditLog from "@/pages/admin/audit-log";
 import AdminWithdrawals from "@/pages/admin/withdrawals";
 import AdminAnalytics from "@/pages/admin/analytics";
 import AdminKycPage from "@/pages/admin/kyc";
-import AdminSupportPage from "@/pages/support";
+import AdminSupportPage from "./pages/support";
 import AdminTelegramBotPage from "./pages/telegram-bot";
 
 const queryClient = new QueryClient({
