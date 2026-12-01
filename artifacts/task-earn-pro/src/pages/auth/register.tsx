@@ -12,7 +12,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
-import { Loader2, ChevronsUpDown, Check, CircleDollarSign, Eye, EyeOff } from "lucide-react";
+import { Loader2, ChevronsUpDown, Check, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const COUNTRIES = [
@@ -138,7 +138,7 @@ export default function Register() {
     registerMutation.mutate({ data: registrationData }, {
       onSuccess: (data: any) => {
         setToken(data.token);
-        toast({ title: "Account created!", description: "Welcome to Lipwa Tasks." });
+        toast({ title: "Account created!", description: "Welcome to Lipwa Tasks Solutions." });
         setLocation("/dashboard");
       },
       onError: (error: any) => {
@@ -165,10 +165,8 @@ export default function Register() {
       <div className="hidden lg:flex flex-col justify-between w-[420px] shrink-0 p-10 text-white"
         style={{ background: "linear-gradient(160deg,#0f2027 0%,#1a3a4a 50%,#0d4a2f 100%)" }}>
         <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-xl bg-emerald-400 flex items-center justify-center shadow">
-            <CircleDollarSign className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-xl font-bold tracking-tight">Lipwa Tasks</span>
+          <img src="/logo.png" alt="" aria-hidden="true" className="h-10 w-10 rounded-full bg-white object-contain shadow" />
+          <span className="text-xl font-bold tracking-tight">Lipwa Tasks Solutions</span>
         </div>
 
         <div className="space-y-8">
@@ -187,7 +185,7 @@ export default function Register() {
           </div>
         </div>
 
-        <p className="text-white/30 text-xs">© {new Date().getFullYear()} Lipwa Tasks. All rights reserved.</p>
+        <p className="text-white/30 text-xs">© {new Date().getFullYear()} Lipwa Tasks Solutions. All rights reserved.</p>
       </div>
 
       {/* Right panel – form */}
@@ -195,10 +193,8 @@ export default function Register() {
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="flex lg:hidden items-center gap-2 mb-6">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center">
-              <CircleDollarSign className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-xl font-bold">Lipwa Tasks</span>
+            <img src="/logo.png" alt="" aria-hidden="true" className="h-10 w-10 rounded-full bg-white object-contain" />
+            <span className="text-xl font-bold">Lipwa Tasks Solutions</span>
           </div>
 
           <h2 className="text-2xl font-bold mb-1">Create your account</h2>

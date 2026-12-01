@@ -56,9 +56,9 @@ export default function AdminLoginPage() {
   return (
     <main className="min-h-[100dvh] bg-background px-4 py-10 sm:grid sm:place-items-center sm:py-12">
       <div className="mx-auto w-full max-w-md">
-        <Link href="/" className="mb-7 inline-flex items-center gap-3" aria-label="Lipwa Tasks home">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary font-serif text-xl font-semibold text-primary-foreground">L</span>
-          <span className="text-lg font-semibold tracking-tight">Lipwa Tasks</span>
+        <Link href="/" className="mb-7 inline-flex items-center gap-3" aria-label="Lipwa Tasks Solutions home">
+          <img src="/logo.png" alt="" aria-hidden="true" className="h-11 w-11 rounded-full bg-white object-contain ring-1 ring-border" />
+          <span className="text-lg font-semibold tracking-tight">Lipwa Tasks Solutions</span>
         </Link>
 
         <section className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">

@@ -53,10 +53,8 @@ export default function Login() {
 
         {/* Logo */}
         <div className="flex items-center gap-2 relative z-10">
-          <div className="w-9 h-9 rounded-xl bg-emerald-400 flex items-center justify-center shadow-lg">
-            <CircleDollarSign className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-xl font-bold tracking-tight">Lipwa Tasks</span>
+            <img src="/logo.png" alt="" aria-hidden="true" className="h-10 w-10 rounded-full bg-white object-contain shadow-lg" />
+            <span className="text-xl font-bold tracking-tight">Lipwa Tasks Solutions</span>
         </div>
 
         <div className="space-y-8 relative z-10">
@@ -86,10 +84,8 @@ export default function Login() {
 
           {/* Mobile logo */}
           <div className="flex lg:hidden items-center gap-2 mb-8">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center">
-              <CircleDollarSign className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-xl font-bold">Lipwa Tasks</span>
+            <img src="/logo.png" alt="" aria-hidden="true" className="h-10 w-10 rounded-full bg-white object-contain" />
+            <span className="text-xl font-bold">Lipwa Tasks Solutions</span>
           </div>
 
           <h2 className="text-2xl font-bold mb-1">Welcome back</h2>

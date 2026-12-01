@@ -20,9 +20,9 @@ export default function Landing() {
     <div className="min-h-[100dvh] bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-5 md:px-10">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="Lipwa Tasks home" data-testid="link-brand-home">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary font-serif text-xl text-primary-foreground">L</span>
-            <span className="font-semibold tracking-tight">Lipwa Tasks</span>
+          <Link href="/" className="flex items-center gap-2.5" aria-label="Lipwa Tasks Solutions home" data-testid="link-brand-home">
+            <img src="/logo.png" alt="" aria-hidden="true" className="h-10 w-10 shrink-0 rounded-full bg-white object-contain ring-1 ring-border" />
+            <span className="font-semibold tracking-tight">Lipwa Tasks Solutions</span>
           </Link>
           <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex" aria-label="Main navigation">
             <a data-testid="link-landing-work-nav" className="hover:text-foreground" href="#work">Work areas</a>
@@ -134,7 +134,7 @@ export default function Landing() {
             <Link href="/auth/register" data-testid="link-standards-register" className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#d5e3d5] px-5 font-semibold text-[#183b32] transition-transform hover:-translate-y-0.5">Create your account <ArrowRight className="h-4 w-4" /></Link>
           </div>
           <div className="mt-10 flex flex-col justify-between gap-5 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
-            <Link href="/" className="flex items-center gap-2 font-semibold text-foreground"><span className="grid h-7 w-7 place-items-center rounded-lg bg-primary font-serif text-primary-foreground">L</span>Lipwa Tasks</Link>
+            <Link href="/" className="flex items-center gap-2 font-semibold text-foreground"><img src="/logo.png" alt="" aria-hidden="true" className="h-9 w-9 rounded-full bg-white object-contain ring-1 ring-border" />Lipwa Tasks Solutions</Link>
             <p>Practical work and useful tools, with clear expectations.</p>
             <div className="flex gap-5"><Link href="/auth/login" data-testid="link-footer-login">Log in</Link><Link href="/auth/register" data-testid="link-footer-register">Register</Link></div>
           </div>

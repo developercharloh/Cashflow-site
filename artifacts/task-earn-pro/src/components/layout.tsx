@@ -103,13 +103,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <Link
             href={isAdminRoute ? "/admin" : "/dashboard"}
             data-testid="link-app-brand"
-            aria-label="Lipwa Tasks home"
+            aria-label="Lipwa Tasks Solutions home"
             className="flex items-center gap-2.5"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary font-serif text-lg font-semibold text-primary-foreground">
-              L
-            </span>
-            <span className="font-semibold tracking-tight">Lipwa Tasks</span>
+            <img src="/logo.png" alt="" aria-hidden="true" className="h-9 w-9 shrink-0 rounded-full bg-white object-contain ring-1 ring-border" />
+            <span className="font-semibold tracking-tight">Lipwa Tasks Solutions</span>
           </Link>
           {!isAdminRoute && (
             <Link href="/profile" aria-label="Open your account" className="grid h-9 w-9 place-items-center rounded-full border border-border text-muted-foreground hover:bg-muted hover:text-foreground">

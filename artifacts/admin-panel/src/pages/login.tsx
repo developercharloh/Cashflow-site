@@ -72,10 +72,10 @@ export default function Login() {
         {/* Logo */}
         <div style={{ textAlign: "center", marginBottom: "24px" }}>
           <div style={{ display: "inline-flex", marginBottom: "12px" }}>
-            <img src="/lipwatasks-mark.svg" alt="Lipwa Tasks" style={{ width: "84px", height: "84px", borderRadius: "20px", objectFit: "cover", boxShadow: "0 8px 24px rgba(35,58,49,0.14)" }} />
+            <img src="/logo.png" alt="Lipwa Tasks Solutions" style={{ width: "108px", height: "108px", borderRadius: "50%", objectFit: "contain", background: "#fff", boxShadow: "0 8px 24px rgba(35,58,49,0.14)" }} />
           </div>
           <h1 style={{ fontSize: "22px", fontWeight: 800, color: "#213a34", letterSpacing: "-0.3px", marginBottom: "2px" }}>
-            Lipwa Tasks
+            Lipwa Tasks Solutions
           </h1>
           <p style={{ fontSize: "10px", fontWeight: 700, color: "#4a806b", letterSpacing: "3px", textTransform: "uppercase" }}>Admin Login</p>
         </div>
@@ -94,7 +94,7 @@ export default function Login() {
 
         <div style={{ textAlign: "center", marginBottom: "24px" }}>
           <h2 style={{ fontSize: "20px", fontWeight: 800, color: "#213a34", marginBottom: "6px" }}>Welcome back</h2>
-          <p style={{ fontSize: "13px", color: "#748079" }}>Sign in to manage Lipwa Tasks</p>
+          <p style={{ fontSize: "13px", color: "#748079" }}>Sign in to manage Lipwa Tasks Solutions</p>
         </div>
 
         {/* Error */}
@@ -244,7 +244,7 @@ export default function Login() {
         {/* Footer */}
         <div style={{ textAlign: "center", marginTop: "20px" }}>
           <p style={{ fontSize: "13px", fontWeight: 700, color: "#53685d", marginBottom: "2px" }}>
-            Lipwa Tasks
+            Lipwa Tasks Solutions
           </p>
           <p style={{ fontSize: "11px", color: "#9aa49c" }}>© 2026 All rights reserved.</p>
           <div style={{ marginTop: "8px", display: "flex", justifyContent: "center" }}>

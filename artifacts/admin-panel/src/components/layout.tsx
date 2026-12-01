@@ -54,9 +54,9 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className="flex flex-col h-full">
       <div className="px-5 py-5 border-b border-slate-800">
         <div className="flex items-center gap-2">
-          <img src="/lipwatasks-mark.svg" alt="" aria-hidden="true" className="w-9 h-9 rounded-xl object-cover shrink-0" />
+          <img src="/logo.png" alt="" aria-hidden="true" className="w-10 h-10 rounded-full bg-white object-contain shrink-0" />
           <div>
-            <p className="text-[15px] font-extrabold tracking-tight text-white">Lipwa Tasks</p>
+            <p className="text-[15px] font-extrabold tracking-tight text-white">Lipwa Tasks Solutions</p>
             <p className="mt-0.5 text-[10px] text-slate-500 uppercase tracking-[.16em]">Operations</p>
           </div>
         </div>
@@ -111,7 +111,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
           <div className="flex min-w-0 items-center gap-2 text-xs text-slate-500">
-            <span className="hidden sm:block font-medium">Lipwa Tasks</span>
+            <span className="hidden sm:block font-medium">Lipwa Tasks Solutions</span>
             <ChevronRight className="hidden h-3.5 w-3.5 sm:block" />
             <span className="truncate font-semibold text-slate-300">Admin workspace</span>
           </div>

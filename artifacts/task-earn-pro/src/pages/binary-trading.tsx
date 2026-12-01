@@ -401,7 +401,7 @@ export default function BinaryTradingPage() {
                 <div className="flex-1">
                   <div className="flex items-center gap-1.5 mb-1">
                     <GraduationCap className="w-4 h-4 text-amber-400" />
-                    <p className="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Task Earn Trading Academy</p>
+                    <p className="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Lipwa Tasks Solutions Trading Academy</p>
                   </div>
                   <h3 className="text-base font-extrabold text-white leading-tight">Master Binary Options</h3>
                   <p className="text-[11px] text-white/60 mt-0.5 leading-snug">Professional mentorship, trading documents &amp; live classes.</p>
