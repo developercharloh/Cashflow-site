@@ -29,9 +29,9 @@ export default function Landing() {
             <a data-testid="link-landing-features-nav" className="hover:text-foreground" href="#features">Other features</a>
             <a data-testid="link-landing-about-nav" className="hover:text-foreground" href="#about-lipwa">About Lipwa Tasks</a>
           </nav>
-          <div className="flex items-center gap-4">
-            <Link href="/auth/login" data-testid="link-login" className="hidden text-sm font-semibold hover:text-primary sm:block">Log in</Link>
-            <Link href="/auth/register" data-testid="link-create-account" className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5">Create account <ArrowRight className="h-4 w-4" /></Link>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+            <Link href="/auth/login" data-testid="link-login" className="inline-flex shrink-0 whitespace-nowrap text-xs font-semibold hover:text-primary sm:text-sm">Log in</Link>
+            <Link href="/auth/register" data-testid="link-create-account" className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5 sm:gap-2 sm:px-4 sm:text-sm">Create account <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" /></Link>
           </div>
         </div>
       </header>
