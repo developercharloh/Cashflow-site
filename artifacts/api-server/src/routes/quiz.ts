@@ -21,19 +21,17 @@ const WELCOME_QUIZ_QUESTIONS = [
 
 router.post("/quiz/offer-seen", requireAuth, async (req: AuthRequest, res): Promise<void> => {
   try {
-    const [shown] = await db.update(usersTable)
-      .set({ welcomeQuizOfferSeen: true })
-      .where(and(
-        eq(usersTable.id, req.userId!),
-        eq(usersTable.welcomeQuizOfferSeen, false),
-        eq(usersTable.welcomeQuizCompleted, false),
-        eq(usersTable.welcomeQuizClaimed, false),
-      ))
-      .returning({ id: usersTable.id });
+    const [user] = await db.select({
+      isAdmin: usersTable.isAdmin,
+      completed: usersTable.welcomeQuizCompleted,
+      claimed: usersTable.welcomeQuizClaimed,
+    }).from(usersTable).where(eq(usersTable.id, req.userId!));
 
-    res.json({ showOffer: Boolean(shown) });
+    res.json({
+      showOffer: Boolean(user && !user.isAdmin && !user.completed && !user.claimed),
+    });
   } catch (err) {
-    req.log.error(err, "Could not mark welcome quiz offer as seen");
+    req.log.error(err, "Could not check welcome quiz offer eligibility");
     res.status(500).json({ error: "The welcome quiz invitation could not be loaded." });
   }
 });

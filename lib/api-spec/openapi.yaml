@@ -183,14 +183,14 @@ paths:
   # ─── QUIZ ────────────────────────────────────────────────────────────────────
   /quiz/offer-seen:
     post:
-      operationId: markWelcomeQuizOfferSeen
+      operationId: checkWelcomeQuizOfferEligibility
       tags: [quiz]
-      summary: Show the one-time welcome quiz invitation
+      summary: Check whether to show the welcome quiz invitation
       security:
         - bearerAuth: []
       responses:
         "200":
-          description: Whether this session should show the invitation
+          description: Whether this signed-in user should see the invitation
           content:
             application/json:
               schema:

@@ -155,9 +155,9 @@ export const ClaimWelcomeGiftResponse = zod.object({
 
 
 /**
- * @summary Show the one-time welcome quiz invitation
+ * @summary Check whether to show the welcome quiz invitation
  */
-export const MarkWelcomeQuizOfferSeenResponse = zod.object({
+export const CheckWelcomeQuizOfferEligibilityResponse = zod.object({
   "showOffer": zod.boolean()
 })
 

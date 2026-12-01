@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { useMarkWelcomeQuizOfferSeen } from "@workspace/api-client-react";
+import { useCheckWelcomeQuizOfferEligibility } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,16 +18,26 @@ export function WelcomeQuizInvite() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
-  const requestStarted = useRef(false);
-  const offerMutation = useMarkWelcomeQuizOfferSeen();
+  const requestedForUser = useRef<number | null>(null);
+  const offerMutation = useCheckWelcomeQuizOfferEligibility();
 
   useEffect(() => {
-    if (!user || user.isAdmin || requestStarted.current) return;
-    requestStarted.current = true;
+    if (!user) {
+      requestedForUser.current = null;
+      setOpen(false);
+      return;
+    }
+    if (user.isAdmin || user.welcomeQuizCompleted || user.welcomeQuizClaimed) {
+      setOpen(false);
+      return;
+    }
+    if (requestedForUser.current === user.id) return;
+    requestedForUser.current = user.id;
 
     offerMutation.mutate(undefined, {
       onSuccess: (result) => setOpen(result.showOffer),
       onError: () => {
+        requestedForUser.current = null;
         toast({
           title: "Welcome offer unavailable",
           description: "We couldn't load your welcome quiz invitation. Please refresh and try again.",
