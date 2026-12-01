@@ -11,6 +11,13 @@ description: Durable product decisions for work categories, task rewards, wallet
 
 **How to apply:** Keep work listings inside those four categories; include engineering and computer-science writing tasks under Academic Writing; build original tasks when no licensed source is available; let the admin review, set the reward and completion budget, and post them. Keep the welcome quiz out of task listings and never award its bonus before an explicit claim; do not restore unrelated trading dashboards or gig categories.
 
+## Brand identity
+- The official website brand is **Lipwa Tasks Solutions**. Use the user's blue-and-orange Lipwa Tasks Solutions logo across the user website and admin panel; do not brand the site as TaskEarn Pro.
+
+**Why:** The user supplied the official logo and clarified that it replaces the TaskEarn branding.
+
+**How to apply:** Use the approved logo for website marks, login screens, browser icons, and social previews; preserve infrastructure names and URLs when they are not user-facing branding.
+
 ## Platform-funded task rewards
 - Task rewards are platform-funded; an administrator sets a per-task payout ceiling and completion cap. Approval credits the worker's in-app balance. The ceiling is not an escrow transfer or proof of external funds.
 
