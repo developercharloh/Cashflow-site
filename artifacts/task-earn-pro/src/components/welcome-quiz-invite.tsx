@@ -17,7 +17,7 @@ export function WelcomeQuizInvite() {
   const [location, setLocation] = useLocation();
   const [open, setOpen] = useState(false);
   const requestedForUser = useRef<number | null>(null);
-  const eligible = Boolean(user && !user.isAdmin && !user.welcomeQuizCompleted && !user.welcomeQuizClaimed);
+  const eligible = Boolean(user && !user.isAdmin && !user.welcomeQuizClaimed);
 
   useEffect(() => {
     if (!user) {
