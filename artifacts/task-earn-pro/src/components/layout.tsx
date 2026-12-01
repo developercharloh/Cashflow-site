@@ -140,7 +140,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </nav>
       )}
       <main className="mx-auto max-w-6xl pb-20">{children}</main>
-      {!isPublicPage && !isAdminRoute && user && !user.isAdmin && <WelcomeQuizInvite />}
+      {!isPublicPage && !isAdminRoute && user && <WelcomeQuizInvite />}
       {!isAdminRoute && !location.startsWith("/support") && (
         <Link
           href="/support"

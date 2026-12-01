@@ -99,11 +99,19 @@ describe("welcome quiz invitation eligibility", () => {
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
+  it("allows admin accounts to receive the user-app quiz offer", async () => {
+    selectedUser = { isAdmin: true, completed: false, claimed: false };
+
+    const response = await requestOffer();
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ showOffer: true });
+  });
+
   it.each([
-    { isAdmin: true, completed: false, claimed: false },
-    { isAdmin: false, completed: true, claimed: false },
-    { isAdmin: false, completed: false, claimed: true },
-  ])("does not show the offer for ineligible accounts: $isAdmin/$completed/$claimed", async (user) => {
+    { completed: true, claimed: false },
+    { completed: false, claimed: true },
+  ])("does not show the offer for completed or claimed accounts: $completed/$claimed", async (user) => {
     selectedUser = user;
 
     const response = await requestOffer();

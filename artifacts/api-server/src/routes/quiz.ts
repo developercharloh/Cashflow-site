@@ -22,13 +22,12 @@ const WELCOME_QUIZ_QUESTIONS = [
 router.post("/quiz/offer-seen", requireAuth, async (req: AuthRequest, res): Promise<void> => {
   try {
     const [user] = await db.select({
-      isAdmin: usersTable.isAdmin,
       completed: usersTable.welcomeQuizCompleted,
       claimed: usersTable.welcomeQuizClaimed,
     }).from(usersTable).where(eq(usersTable.id, req.userId!));
 
     res.json({
-      showOffer: Boolean(user && !user.isAdmin && !user.completed && !user.claimed),
+      showOffer: Boolean(user && !user.completed && !user.claimed),
     });
   } catch (err) {
     req.log.error(err, "Could not check welcome quiz offer eligibility");
