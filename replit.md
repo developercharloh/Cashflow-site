@@ -48,8 +48,8 @@ A full-stack premium fintech-style earning platform where users complete tasks (
 ## Product
 
 - **Landing page** — marketing page with hero, features, how-it-works, FAQ, social proof
-- **Auth flow** — Register → Verify Email → Welcome Quiz → Dashboard; Login → Dashboard
-- **Welcome Quiz** — 10-question quiz awarding $1–$5 bonus based on score
+- **Auth flow** — Register → Dashboard; Login → Dashboard; both can receive the one-time welcome quiz invitation
+- **Welcome Quiz** — 10 simple questions, separate from task listings; users can claim a $1 wallet bonus after answering every question
 - **Dashboard** — balance, level progress, streak, recent activity, earnings chart
 - **Task Marketplace** — browse/filter tasks by category, start & complete tasks to earn rewards
 - **Wallet** — full transaction history, withdrawal requests (M-Pesa/Bank/PayPal, min $5)

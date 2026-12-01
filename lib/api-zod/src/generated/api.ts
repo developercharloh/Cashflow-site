@@ -57,6 +57,9 @@ export const LoginResponse = zod.object({
   "isAdmin": zod.boolean(),
   "quizCompleted": zod.boolean(),
   "welcomeGiftClaimed": zod.boolean(),
+  "welcomeQuizOfferSeen": zod.boolean(),
+  "welcomeQuizCompleted": zod.boolean(),
+  "welcomeQuizClaimed": zod.boolean(),
   "isBanned": zod.boolean().optional(),
   "transcriptionMinutes": zod.number().optional(),
   "membershipPurchased": zod.boolean().optional(),
@@ -96,6 +99,9 @@ export const GetMeResponse = zod.object({
   "isAdmin": zod.boolean(),
   "quizCompleted": zod.boolean(),
   "welcomeGiftClaimed": zod.boolean(),
+  "welcomeQuizOfferSeen": zod.boolean(),
+  "welcomeQuizCompleted": zod.boolean(),
+  "welcomeQuizClaimed": zod.boolean(),
   "isBanned": zod.boolean().optional(),
   "transcriptionMinutes": zod.number().optional(),
   "membershipPurchased": zod.boolean().optional(),
@@ -149,14 +155,48 @@ export const ClaimWelcomeGiftResponse = zod.object({
 
 
 /**
- * @deprecated
- * @summary Simple Quiz is coming soon
+ * @summary Show the one-time welcome quiz invitation
+ */
+export const MarkWelcomeQuizOfferSeenResponse = zod.object({
+  "showOffer": zod.boolean()
+})
+
+
+/**
+ * @summary Get the welcome quiz questions
+ */
+export const GetQuizQuestionsResponseItem = zod.object({
+  "id": zod.number(),
+  "question": zod.string(),
+  "options": zod.array(zod.string())
+})
+export const GetQuizQuestionsResponse = zod.array(GetQuizQuestionsResponseItem)
+
+
+/**
+ * @summary Complete the welcome quiz
  */
 export const SubmitQuizBody = zod.object({
   "answers": zod.array(zod.object({
   "questionId": zod.number(),
   "answer": zod.string()
 }))
+})
+
+export const SubmitQuizResponse = zod.object({
+  "completed": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Claim the $1 welcome quiz bonus
+ */
+export const ClaimWelcomeQuizBonusResponse = zod.object({
+  "message": zod.string(),
+  "amount": zod.number(),
+  "balance": zod.number(),
+  "alreadyClaimed": zod.boolean()
 })
 
 

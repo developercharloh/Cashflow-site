@@ -2,6 +2,7 @@ import { ReactNode, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Home, Search, Wallet, Landmark, UserRound, Headset } from "lucide-react";
+import { WelcomeQuizInvite } from "@/components/welcome-quiz-invite";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Home",       icon: Home },
@@ -141,6 +142,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </nav>
       )}
       <main className="mx-auto max-w-6xl pb-20">{children}</main>
+      {!isPublicPage && !isAdminRoute && user && !user.isAdmin && <WelcomeQuizInvite />}
       {!isAdminRoute && !location.startsWith("/support") && (
         <Link
           href="/support"

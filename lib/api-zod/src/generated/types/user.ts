@@ -27,6 +27,9 @@ export interface User {
   isAdmin: boolean;
   quizCompleted: boolean;
   welcomeGiftClaimed: boolean;
+  welcomeQuizOfferSeen: boolean;
+  welcomeQuizCompleted: boolean;
+  welcomeQuizClaimed: boolean;
   isBanned?: boolean;
   transcriptionMinutes?: number;
   membershipPurchased?: boolean;

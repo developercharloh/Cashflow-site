@@ -62,6 +62,9 @@ export interface User {
   isAdmin: boolean;
   quizCompleted: boolean;
   welcomeGiftClaimed: boolean;
+  welcomeQuizOfferSeen: boolean;
+  welcomeQuizCompleted: boolean;
+  welcomeQuizClaimed: boolean;
   isBanned?: boolean;
   transcriptionMinutes?: number;
   membershipPurchased?: boolean;
@@ -86,6 +89,22 @@ export type QuizSubmissionAnswersItem = {
 
 export interface QuizSubmission {
   answers: QuizSubmissionAnswersItem[];
+}
+
+export interface WelcomeQuizOfferResponse {
+  showOffer: boolean;
+}
+
+export interface WelcomeQuizCompletionResponse {
+  completed: boolean;
+  message: string;
+}
+
+export interface WelcomeQuizClaimResponse {
+  message: string;
+  amount: number;
+  balance: number;
+  alreadyClaimed: boolean;
 }
 
 export interface QuizResult {

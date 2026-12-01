@@ -84,6 +84,7 @@ import type {
   Notification,
   PaystackTransferResult,
   PaystackWithdrawInput,
+  QuizQuestion,
   QuizSubmission,
   ReferralInfo,
   ReferredUser,
@@ -128,6 +129,9 @@ import type {
   VerifyEmailInput,
   VerifyPendingResult,
   Wallet,
+  WelcomeQuizClaimResponse,
+  WelcomeQuizCompletionResponse,
+  WelcomeQuizOfferResponse,
   WithdrawalInput
 } from './api.schemas';
 
@@ -792,6 +796,76 @@ export const useClaimWelcomeGift = <TError = ErrorType<void>,
       return useMutation(getClaimWelcomeGiftMutationOptions(options));
     }
 
+export const getMarkWelcomeQuizOfferSeenUrl = () => {
+
+
+
+
+  return `/api/quiz/offer-seen`
+}
+
+/**
+ * @summary Show the one-time welcome quiz invitation
+ */
+export const markWelcomeQuizOfferSeen = async ( options?: RequestInit): Promise<WelcomeQuizOfferResponse> => {
+
+  return customFetch<WelcomeQuizOfferResponse>(getMarkWelcomeQuizOfferSeenUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getMarkWelcomeQuizOfferSeenMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markWelcomeQuizOfferSeen>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof markWelcomeQuizOfferSeen>>, TError,void, TContext> => {
+
+const mutationKey = ['markWelcomeQuizOfferSeen'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markWelcomeQuizOfferSeen>>, void> = () => {
+
+
+          return  markWelcomeQuizOfferSeen(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkWelcomeQuizOfferSeenMutationResult = NonNullable<Awaited<ReturnType<typeof markWelcomeQuizOfferSeen>>>
+
+    export type MarkWelcomeQuizOfferSeenMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Show the one-time welcome quiz invitation
+ */
+export const useMarkWelcomeQuizOfferSeen = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markWelcomeQuizOfferSeen>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof markWelcomeQuizOfferSeen>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getMarkWelcomeQuizOfferSeenMutationOptions(options));
+    }
+
 export const getGetQuizQuestionsUrl = () => {
 
 
@@ -801,12 +875,11 @@ export const getGetQuizQuestionsUrl = () => {
 }
 
 /**
- * @deprecated
- * @summary Simple Quiz is coming soon
+ * @summary Get the welcome quiz questions
  */
-export const getQuizQuestions = async ( options?: RequestInit): Promise<unknown> => {
+export const getQuizQuestions = async ( options?: RequestInit): Promise<QuizQuestion[]> => {
 
-  return customFetch<unknown>(getGetQuizQuestionsUrl(),
+  return customFetch<QuizQuestion[]>(getGetQuizQuestionsUrl(),
   {
     ...options,
     method: 'GET'
@@ -826,7 +899,7 @@ export const getGetQuizQuestionsQueryKey = () => {
     }
 
 
-export const getGetQuizQuestionsQueryOptions = <TData = Awaited<ReturnType<typeof getQuizQuestions>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQuizQuestions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetQuizQuestionsQueryOptions = <TData = Awaited<ReturnType<typeof getQuizQuestions>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQuizQuestions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -845,15 +918,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetQuizQuestionsQueryResult = NonNullable<Awaited<ReturnType<typeof getQuizQuestions>>>
-export type GetQuizQuestionsQueryError = ErrorType<void>
+export type GetQuizQuestionsQueryError = ErrorType<unknown>
 
 
 /**
- * @deprecated
- * @summary Simple Quiz is coming soon
+ * @summary Get the welcome quiz questions
  */
 
-export function useGetQuizQuestions<TData = Awaited<ReturnType<typeof getQuizQuestions>>, TError = ErrorType<void>>(
+export function useGetQuizQuestions<TData = Awaited<ReturnType<typeof getQuizQuestions>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getQuizQuestions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -880,12 +952,11 @@ export const getSubmitQuizUrl = () => {
 }
 
 /**
- * @deprecated
- * @summary Simple Quiz is coming soon
+ * @summary Complete the welcome quiz
  */
-export const submitQuiz = async (quizSubmission: QuizSubmission, options?: RequestInit): Promise<unknown> => {
+export const submitQuiz = async (quizSubmission: QuizSubmission, options?: RequestInit): Promise<WelcomeQuizCompletionResponse> => {
 
-  return customFetch<unknown>(getSubmitQuizUrl(),
+  return customFetch<WelcomeQuizCompletionResponse>(getSubmitQuizUrl(),
   {
     ...options,
     method: 'POST',
@@ -930,8 +1001,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SubmitQuizMutationError = ErrorType<void>
 
     /**
- * @deprecated
- * @summary Simple Quiz is coming soon
+ * @summary Complete the welcome quiz
  */
 export const useSubmitQuiz = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitQuiz>>, TError,{data: BodyType<QuizSubmission>}, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -942,6 +1012,76 @@ export const useSubmitQuiz = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getSubmitQuizMutationOptions(options));
+    }
+
+export const getClaimWelcomeQuizBonusUrl = () => {
+
+
+
+
+  return `/api/quiz/claim`
+}
+
+/**
+ * @summary Claim the $1 welcome quiz bonus
+ */
+export const claimWelcomeQuizBonus = async ( options?: RequestInit): Promise<WelcomeQuizClaimResponse> => {
+
+  return customFetch<WelcomeQuizClaimResponse>(getClaimWelcomeQuizBonusUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getClaimWelcomeQuizBonusMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claimWelcomeQuizBonus>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof claimWelcomeQuizBonus>>, TError,void, TContext> => {
+
+const mutationKey = ['claimWelcomeQuizBonus'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claimWelcomeQuizBonus>>, void> = () => {
+
+
+          return  claimWelcomeQuizBonus(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClaimWelcomeQuizBonusMutationResult = NonNullable<Awaited<ReturnType<typeof claimWelcomeQuizBonus>>>
+
+    export type ClaimWelcomeQuizBonusMutationError = ErrorType<void>
+
+    /**
+ * @summary Claim the $1 welcome quiz bonus
+ */
+export const useClaimWelcomeQuizBonus = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claimWelcomeQuizBonus>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof claimWelcomeQuizBonus>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getClaimWelcomeQuizBonusMutationOptions(options));
     }
 
 export const getGetDashboardStatsUrl = () => {

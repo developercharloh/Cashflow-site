@@ -171,4 +171,7 @@ export * from './verifyEmailInput';
 export * from './verifyPendingResult';
 export * from './verifyPendingResultCreditedItem';
 export * from './wallet';
+export * from './welcomeQuizClaimResponse';
+export * from './welcomeQuizCompletionResponse';
+export * from './welcomeQuizOfferResponse';
 export * from './withdrawalInput';
