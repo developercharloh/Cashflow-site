@@ -44,7 +44,10 @@ export default function AdminLoginPage() {
         throw new Error("Admin access could not be verified.");
       }
 
-      setToken(data.token);
+      const authenticatedUser = await setToken(data.token);
+      if (!authenticatedUser.isAdmin) {
+        throw new Error("Admin access could not be verified.");
+      }
       setLocation("/admin");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to sign in. Try again.");

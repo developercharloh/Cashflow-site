@@ -30,9 +30,17 @@ export default function Login() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     loginMutation.mutate({ data: values }, {
-      onSuccess: (data) => {
-        setToken(data.token);
-        setLocation("/dashboard");
+      onSuccess: async (data) => {
+        try {
+          await setToken(data.token);
+          setLocation("/dashboard");
+        } catch (error) {
+          toast({
+            title: "Login could not be completed",
+            description: error instanceof Error ? error.message : "Unable to verify your session. Please try again.",
+            variant: "destructive",
+          });
+        }
       },
       onError: () => {
         toast({ title: "Login failed", description: "Invalid email or password.", variant: "destructive" });

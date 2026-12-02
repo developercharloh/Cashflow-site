@@ -136,10 +136,18 @@ export default function Register() {
     const { agreedToTerms, ...registrationData } = values;
     void agreedToTerms;
     registerMutation.mutate({ data: registrationData }, {
-      onSuccess: (data: any) => {
-        setToken(data.token);
-        toast({ title: "Account created!", description: "Welcome to Lipwa Tasks Solutions." });
-        setLocation("/dashboard");
+      onSuccess: async (data: any) => {
+        try {
+          await setToken(data.token);
+          toast({ title: "Account created!", description: "Welcome to Lipwa Tasks Solutions." });
+          setLocation("/dashboard");
+        } catch (error) {
+          toast({
+            title: "Account created, but sign-in failed",
+            description: error instanceof Error ? error.message : "Unable to verify your session. Please sign in.",
+            variant: "destructive",
+          });
+        }
       },
       onError: (error: any) => {
         const responseBody = error?.data;

@@ -6,7 +6,7 @@ setAuthTokenGetter(() => localStorage.getItem("token"));
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
-  setToken: (token: string) => void;
+  setToken: (token: string) => Promise<User>;
   logout: () => void;
 }
 
@@ -15,7 +15,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setTokenState] = useState<string | null>(() => localStorage.getItem("token"));
 
-  const { data: user, isLoading: isUserLoading } = useGetMe({
+  const { data: user, isLoading: isUserLoading, refetch: refetchUser } = useGetMe({
     query: { ...getGetMeQueryOptions(), enabled: !!token, retry: false },
   });
 
@@ -27,9 +27,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [token]);
 
-  const setToken = (newToken: string) => {
+  const setToken = async (newToken: string) => {
     localStorage.setItem("token", newToken);
     setTokenState(newToken);
+    const result = await refetchUser();
+    if (result.isError || !result.data) {
+      localStorage.removeItem("token");
+      setTokenState(null);
+      throw result.error ?? new Error("Unable to verify your session. Please try again.");
+    }
+    return result.data;
   };
 
   const logout = () => {
